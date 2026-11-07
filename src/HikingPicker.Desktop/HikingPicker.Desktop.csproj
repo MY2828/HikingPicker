@@ -23,5 +23,7 @@
     <Content Include="..\HikingPicker.DAL\Data\scenic.json" Link="Data\scenic.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\HikingPicker.DAL\Data\routes.json" Link="Data\routes.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\app.ico" Link="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 离线兜底的高清意境示意图；由 tools/build-backdrops.py 生成，明确标注非实景 -->
+    <Content Include="Assets\Backdrops\*.jpg" Link="Assets\Backdrops\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
