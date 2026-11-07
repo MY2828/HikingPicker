@@ -1,12 +1,14 @@
 # 峦途 · 全国登山路线选择器（HikingPicker）
 
-一个**完全离线**的本地桌面工具：按省份 / 城市 / 强度 / 季节 / 参考热度 / 地形 / 看点组合筛选全国登山线路，
-在软件内自绘「两步路」风格的轨迹地图、海拔剖面与地点路标，并记住每个本地账户的筛选与选择。
+一个**以离线数据为核心**的本地桌面工具：按省份 / 城市 / 强度 / 季节 / 参考热度 / 地形 / 看点组合筛选全国登山线路，
+在软件内自绘「两步路」风格的轨迹地图、海拔剖面与地点路标，**单击卡片即可查看该景区的高清图片与图集**，
+并记住每个本地账户的筛选与选择。
 
 - 技术栈：.NET 10 + Avalonia 11，无外部 MVVM 框架，手写 `ViewModelBase` / `RelayCommand`
 - 四项目三层架构：`HikingPicker.Models` / `DAL` / `BLL` / `Desktop`
 - 数据：763 条线路、2230 条可选路线、623 条风景路线（含 162 条县域 A 级景区），34 个省级行政区全覆盖
-- 合规：地图为自绘经纬网格，不加载地图瓦片、不绘制国界、不需要任何地图 key
+- 合规：地图为自绘经纬网格，不加载地图瓦片、不绘制国界、不需要任何地图 key；
+  图片检索可用开关一键关闭，软件本身不打包分发任何第三方图片
 
 ## 构建与运行
 
@@ -25,17 +27,22 @@ cd src/HikingPicker.Desktop/bin/Release/net10.0
 ./HikingPicker.Desktop.exe --selftest
 ```
 
-调试时可加 `--guest` 跳过登录、`--view=scenic` 指定默认页签。
+调试时可加 `--guest` 跳过登录、`--view=scenic|map|detail|photos` 指定预置状态、`--name=翠微峰` 预选指定景区。
+单独排查图片源（**会联网**，结果写 `phototest.txt`，`--offline` 可强制离线、`--refresh` 清缓存重取）：
+
+```bash
+./HikingPicker.Desktop.exe --phototest --name=翠微峰 --refresh
+```
 
 ## 项目结构
 
 | 项目 | 职责 |
 | --- | --- |
-| `HikingPicker.Models` | 实体、值对象、偏好模型；`HikeInsights` 从看点标签推导季节 / 参考热度 / 地形 |
-| `HikingPicker.DAL` | JSON 离线库、OSM 在线检索、GPX/CSV 导入导出、路线装配、本地用户与收藏存储 |
+| `HikingPicker.Models` | 实体、值对象、偏好模型；`HikeInsights` 推导季节 / 热度 / 地形，`PhotoItem` / `HikePhotoTheme` 描述图片与意境图分类 |
+| `HikingPicker.DAL` | JSON 离线库、OSM 在线检索、GPX/CSV 导入导出、路线装配、`PhotoLibrary` 图片库与 `ImageProbe` 图片头解析、本地用户与收藏存储 |
 | `HikingPicker.BLL` | 筛选 / 排序 / 候选清单 / 登录会话 / 在线降级 |
-| `HikingPicker.Desktop` | Avalonia 界面、自绘地图控件、ViewModel、无界面自检入口 |
-| `tools/` | 数据生成脚本（`build-scenic.mjs` / `build-routes.mjs`）、图标与验证脚本 |
+| `HikingPicker.Desktop` | Avalonia 界面、自绘地图控件、ViewModel、`PhotoWindow` 图集窗口、`PhotoImageLoader` 图片解码缓存、无界面自检入口 |
+| `tools/` | 数据生成脚本（`build-scenic.mjs` / `build-routes.mjs`）、意境图生成（`build-backdrops.py`）、图标与验证脚本 |
 
 数据文件都在 `src/HikingPicker.DAL/Data/`，以内嵌资源打包，运行时优先读取程序目录下同名 `Data\` 文件。
 
@@ -44,6 +51,7 @@ cd src/HikingPicker.Desktop/bin/Release/net10.0
 ```bash
 node tools/build-scenic.mjs     # 生成 scenic.json（风景路线 + 县域 A 级景区）
 node tools/build-routes.mjs     # 依据三份 JSON 生成 routes.json（示意走向 + 海拔剖面）
+python tools/build-backdrops.py # 重新生成 10 张 1920x1080 意境示意图（需 Pillow / numpy）
 ```
 
 行格式（第 11 字段为可选山顶海拔）：
@@ -69,6 +77,31 @@ node tools/build-routes.mjs     # 依据三份 JSON 生成 routes.json（示意�
 也可以在界面点「导入 GPX / CSV」即时导入。GPX 轨道 `<name>` 或文件名与线路名一致即可匹配；
 匹配不到的不会新建线路，避免污染全库。示意轨迹与实测轨迹可用「轨迹」筛选分开查看。
 
+## 景区图片
+
+单击任意线路卡片，右侧「线路详情」顶部立即显示该景区封面；点封面或卡片上的「▣ 景区图片」
+打开独立图集窗口。图片按三级优先级取用：
+
+1. **本地照片**（最高优先级，完全离线）：放在 `%LOCALAPPDATA%/HikingPicker/photos/`
+   或 `<程序目录>/Data/photos/`，文件名用景区全名，例如 `宁都翠微峰景区.jpg`；
+   加 `-2`、`-3` 或说明文字后缀可放多张。图集窗口的「打开照片目录」可直接打开该文件夹。
+2. **联网检索的景区真实图片**：以「城市 + 景区名 + 景区 风景」为搜索词调用必应图片搜索，
+   校验文件头、像素尺寸（≥600×380）与标题相关性后，缓存到
+   `%LOCALAPPDATA%/HikingPicker/photo-cache/`（14 天有效），二次打开秒开。
+   图集窗口右上角的开关可随时关闭联网，关闭后本机不再发起任何图片请求。
+3. **内置意境示意图**（兜底）：`Assets/Backdrops/` 下 10 类 1920×1080 程序化风景插画，
+   断网、图源失败或没有本地照片时显示，界面明确标注「意境示意图 · 非实景」。
+
+图集窗口支持：多图切换（按钮或 ← → 键）、适应窗口 / 原始 1:1、另存为、重新检索（清缓存）、
+打开照片目录、查看来源页、Esc 关闭。每张图都显示来源角标、分辨率与来源说明。
+
+**图片合规说明**：联网检索只发送景区名与城市名，不上传任何用户数据；图片仅缓存在用户本机，
+不随软件打包分发，版权归原作者，仅供个人在本软件内浏览参考。搜索结果可能与景区名不完全对应，
+请自行核对。内置意境图是程序绘制的插画，不代表任何景区的真实景观。
+
+排查图源故障时设环境变量 `HP_PHOTO_DEBUG=1`，会把检索页与逐张下载结果写到系统临时目录
+（`hp-photo-last.html` / `hp-photo-debug.log`）。未处理异常会写 `crash.txt`，两者都默认关闭、不入库。
+
 ## 数据口径与免责声明
 
 - **坐标**：绝大多数为「城市 / 县域范围示意定位」，界面有明确标注，不是精确山体坐标。
@@ -78,6 +111,8 @@ node tools/build-routes.mjs     # 依据三份 JSON 生成 routes.json（示意�
   **不是实时浏览量**。季节与地形同样是从看点标签推导的分类，供组合筛选使用。
 - **景区等级**：县域条目按公开文旅 A 级景区名录整理，部分景区后续可能已升级或调整，
   出发前请以当地最新公告为准。
+- **景区图片**：网络图片来自公开搜索结果，版权归原作者；内置意境图为插画、非实景。
+  两者都不作为实地状况依据。
 - 里程、耗时为公开攻略的常见参考区间。出发前请核实开放、管制与天气信息，本工具不作为导航依据。
 
 ## Git 提交约定
@@ -91,7 +126,7 @@ node tools/build-routes.mjs     # 依据三份 JSON 生成 routes.json（示意�
 ```
 
 `type` 取 `feat` / `fix` / `refactor` / `perf` / `docs` / `test` / `chore`；
-`scope` 取 `data` / `map` / `filter` / `track` / `ui` / `repo` 等。
+`scope` 取 `data` / `map` / `filter` / `track` / `photo` / `ui` / `repo` 等。
 提交前保证 `dotnet build -c Release` 0 警告 0 错误、`--selftest` 输出 `自检完成: OK`。
 构建产物、自检截图与本地用户数据一律不入库（见 `.gitignore`）。
 

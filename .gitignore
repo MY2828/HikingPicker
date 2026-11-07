@@ -9,7 +9,10 @@ obj/
 # ---------- 运行期 / 自检产物 ----------
 selftest.txt
 selftest-*.png
+phototest.txt
+crash.txt
 tools/*.png
+tools/*.jpg
 *.verification-backup*
 
 # ---------- 本地用户数据（%LOCALAPPDATA%\HikingPicker，不入库） ----------
