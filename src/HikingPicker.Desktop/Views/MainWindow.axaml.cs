@@ -8,6 +8,7 @@ using HikingPicker.BLL;
 using HikingPicker.DAL;
 using HikingPicker.Desktop.Services;
 using HikingPicker.Desktop.ViewModels;
+using HikingPicker.Models;
 
 namespace HikingPicker.Desktop.Views;
 
@@ -27,11 +28,26 @@ public partial class MainWindow : Window
         var service = new HikeService(repository, new UserScopedStarStore(session));
         var online = new OnlineHikeService(repository, onlineProvider);
         var dialog = new FileDialogService(this);
+        // 主窗口封面与图集窗口共用一个图片库实例：缓存、联网开关、状态保持一致。
+        IPhotoLibrary photoLibrary = new PhotoLibrary { OnlineEnabled = !App.DisablePhotoOnline };
 
         var vm = new MainWindowViewModel(
-            repository, service, new ClipboardService(this), dialog, online, session, this);
+            repository, service, new ClipboardService(this), dialog, online, session, this, photoLibrary);
         _vm = vm;
         DataContext = vm;
+
+        PhotoWindow? photoWindow = null;
+        vm.PhotoGalleryRequested += spot =>
+        {
+            if (photoWindow is not null && photoWindow.IsVisible)
+            {
+                photoWindow.SwitchTo(spot);
+                return;
+            }
+            photoWindow = new PhotoWindow(spot, photoLibrary, dialog);
+            photoWindow.Closed += (_, _) => photoWindow = null;
+            photoWindow.Show(this);
+        };
 
         vm.FocusMapRequested += spot =>
         {
@@ -56,6 +72,11 @@ public partial class MainWindow : Window
         if (App.AutoGuest)
         {
             vm.AutoLoginGuest();
+            // --name= 可指定预选景区，便于核对某一条线路的图片与详情
+            HikeSpot? Pick() => string.IsNullOrWhiteSpace(App.DebugPick) ? null :
+                vm.MapSpots.FirstOrDefault(s => s.Name.Contains(App.DebugPick)) ??
+                vm.Results.FirstOrDefault(c => c.Spot.Name.Contains(App.DebugPick))?.Spot;
+
             if (App.DebugView == "scenic")
             {
                 // 界面校验：直接打开一条带真实沿途地名的风景路线地图。
@@ -65,7 +86,7 @@ public partial class MainWindow : Window
             }
             else if (App.DebugView is "map" or "detail" or "records" or "hover" && vm.Results.Count > 2)
             {
-                vm.SelectSpot(vm.Results[0].Spot);
+                vm.SelectSpot(Pick() ?? vm.Results[0].Spot);
                 if (App.DebugView == "map") vm.ViewRouteOnMap();
                 else if (App.DebugView == "hover")
                 {
@@ -83,6 +104,17 @@ public partial class MainWindow : Window
                     vm.SelectSpot(vm.Results[2].Spot);
                     vm.SideTabIndex = 2;
                 }
+            }
+            else if (App.DebugView == "photos" && vm.Results.Count > 0)
+            {
+                // 界面校验：等主窗口真正显示后再打开图集，Show(owner) 要求 owner 已可见。
+                var photoSpot = Pick() ?? vm.MapSpots.FirstOrDefault(s => s.Name.Contains("翠微峰"))
+                                ?? vm.Results[0].Spot;
+                Loaded += (_, _) => Dispatcher.UIThread.Post(() =>
+                {
+                    vm.SelectSpot(photoSpot);
+                    vm.OpenPhotosCommand.Execute(null);
+                }, DispatcherPriority.Background);
             }
         }
     }

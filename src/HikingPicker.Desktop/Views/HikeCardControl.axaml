@@ -44,6 +44,8 @@
                             FontSize="11" Padding="8,2" Background="White" BorderBrush="#E4E8E6"/>
                     <Button Content="{Binding TrackButtonText}" Command="{Binding ViewMapCommand}"
                             FontSize="11" Padding="8,2" Background="White" BorderBrush="#E4E8E6"/>
+                    <Button Content="▣ 景区图片" Command="{Binding ViewPhotosCommand}"
+                            FontSize="11" Padding="8,2" Background="White" BorderBrush="#E4E8E6"/>
                 </StackPanel>
             </DockPanel>
         </StackPanel>

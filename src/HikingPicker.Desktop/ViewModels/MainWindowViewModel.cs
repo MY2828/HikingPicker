@@ -1,8 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using HikingPicker.BLL;
 using HikingPicker.DAL;
+using HikingPicker.Desktop.Services;
 using HikingPicker.Desktop.Views;
 using HikingPicker.Models;
 
@@ -16,6 +19,8 @@ public sealed class MainWindowViewModel : ViewModelBase
     private readonly OnlineHikeService _online;
     private readonly UserSession _session;
     private readonly Window _owner;
+    private readonly IPhotoLibrary _photos;
+    private CancellationTokenSource? _coverCts;
 
     private HikeService _service;
     private List<HikeSpot> _current = new();
@@ -46,6 +51,11 @@ public sealed class MainWindowViewModel : ViewModelBase
     private int _starCount;
     private int _mainTabIndex;
     private int _sideTabIndex;
+    private Bitmap? _coverImage;
+    private string _coverBadgeText = string.Empty;
+    private string _coverSourceText = string.Empty;
+    private string _photoStatusText = string.Empty;
+    private bool _hasCover;
 
     // 全库 455 条线路，卡片控件一次性全建会拖慢启动与输入。列表按页渲染，
     // 筛选结果 _current 仍是全量（地图点位、随机挑、导出都基于它）。
@@ -59,7 +69,8 @@ public sealed class MainWindowViewModel : ViewModelBase
         IFileDialogService dialog,
         OnlineHikeService online,
         UserSession session,
-        Window owner)
+        Window owner,
+        IPhotoLibrary? photoLibrary = null)
     {
         _repository = repository;
         _service = service;
@@ -68,6 +79,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         _online = online;
         _session = session;
         _owner = owner;
+        _photos = photoLibrary ?? new PhotoLibrary();
 
         _online.StateChanged += () =>
         {
@@ -114,6 +126,10 @@ public sealed class MainWindowViewModel : ViewModelBase
         LogoutCommand = new RelayCommand(_ => ShowLogin(true));
         ToggleUserMenuCommand = new RelayCommand(_ => IsUserMenuOpen = !IsUserMenuOpen);
         SavePreferenceCommand = new RelayCommand(_ => { SavePreference(); StatusText = "当前筛选与选择已保存到本机"; IsUserMenuOpen = false; });
+        OpenPhotosCommand = new RelayCommand(_ =>
+        {
+            if (SelectedSpot is not null) PhotoGalleryRequested?.Invoke(SelectedSpot);
+        });
 
         _login = CreateLoginViewModel();
         _isLoginVisible = true;
@@ -641,6 +657,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     public ICommand LogoutCommand { get; }
     public ICommand ToggleUserMenuCommand { get; }
     public ICommand SavePreferenceCommand { get; }
+    public ICommand OpenPhotosCommand { get; }
 
     public bool IsStarred(string name) => _service.IsStarred(name);
     public bool IsPicked(string name) => _pickedName == name;
@@ -679,6 +696,7 @@ public sealed class MainWindowViewModel : ViewModelBase
         StatusText = $"已选中：{spot.Name}　·　{spot.LocationText}";
 
         RebuildRouteOptions();
+        _ = LoadCoverAsync(SelectedSpot);
 
         if (persist && _session.IsLoggedIn && !_restoring)
         {
@@ -690,6 +708,67 @@ public sealed class MainWindowViewModel : ViewModelBase
             _session.Save();
             RebuildRecentItems();
         }
+    }
+
+    // ---------- 景区图片：单击卡片即异步装载 ----------
+
+    /// <summary>请求打开独立图集窗口，由 MainWindow 负责创建与复用窗口实例。</summary>
+    public event Action<HikeSpot>? PhotoGalleryRequested;
+
+    public Bitmap? CoverImage { get => _coverImage; private set => SetField(ref _coverImage, value); }
+    public string CoverBadgeText { get => _coverBadgeText; private set => SetField(ref _coverBadgeText, value); }
+    public string CoverSourceText { get => _coverSourceText; private set => SetField(ref _coverSourceText, value); }
+    public string PhotoStatusText { get => _photoStatusText; private set => SetField(ref _photoStatusText, value); }
+    public bool HasCover { get => _hasCover; private set => SetField(ref _hasCover, value); }
+
+    public IPhotoLibrary PhotoLibrary => _photos;
+
+    /// <summary>
+    /// 先同步放上本地照片或内置意境图，让点卡片的反馈是即时的；
+    /// 再在后台检索真实景区照片，成功后替换封面。切换卡片会取消上一次请求，
+    /// 避免慢请求回来把新卡片的图覆盖掉。
+    /// </summary>
+    private async Task LoadCoverAsync(HikeSpot? spot)
+    {
+        _coverCts?.Cancel();
+        if (spot is null)
+        {
+            ApplyCover(null, null, string.Empty);
+            return;
+        }
+
+        var cts = _coverCts = new CancellationTokenSource();
+        var instant = _photos.GetInstantCover(spot);
+        ApplyCover(PhotoImageLoader.Load(instant.FilePath, 760), instant, "正在检索景区图片…");
+
+        try
+        {
+            var items = await _photos.GetPhotosAsync(spot, 3, false, cts.Token);
+            if (cts.IsCancellationRequested) return;
+            var best = items.FirstOrDefault(p => p.IsRealPhoto) ?? instant;
+            ApplyCover(PhotoImageLoader.Load(best.FilePath, 760), best, _photos.LastOnlineStatus);
+        }
+        catch (OperationCanceledException) { /* 已切换到别的卡片 */ }
+        catch (Exception ex)
+        {
+            PhotoStatusText = "图片载入失败：" + ex.Message;
+        }
+    }
+
+    private void ApplyCover(Bitmap? bitmap, PhotoItem? item, string status)
+    {
+        void Apply()
+        {
+            CoverImage = bitmap;
+            HasCover = bitmap is not null;
+            CoverBadgeText = item?.BadgeText ?? string.Empty;
+            CoverSourceText = item is null ? string.Empty :
+                string.Join("　·　", new[] { item.ResolutionText, item.SourceText }
+                    .Where(t => !string.IsNullOrWhiteSpace(t)));
+            PhotoStatusText = status;
+        }
+        if (Dispatcher.UIThread.CheckAccess()) Apply();
+        else Dispatcher.UIThread.Post(Apply);
     }
 
     private void RebuildRouteOptions()

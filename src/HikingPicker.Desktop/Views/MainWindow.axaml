@@ -279,6 +279,39 @@
                                             <TextBlock Text="{Binding DetailSubtitle}" FontSize="12"
                                                        Foreground="#778A80" TextWrapping="Wrap"/>
 
+                                            <!-- 单击卡片即显示景区高清图片；点整块打开独立图集窗口 -->
+                                            <Button Classes="photocard" Command="{Binding OpenPhotosCommand}"
+                                                    IsVisible="{Binding HasSelection}"
+                                                    HorizontalAlignment="Stretch" ToolTip.Tip="点击查看高清大图与图集">
+                                                <Grid Height="184" ClipToBounds="True">
+                                                    <Border Background="#E7F6EF" CornerRadius="10"/>
+                                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                        <TextBlock Text="▣  景区图片" FontSize="14" Foreground="#6E9482"
+                                                                   HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="点开查看高清图集" FontSize="11" Foreground="#8AA99A"
+                                                                   HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <Image Source="{Binding CoverImage}" Stretch="UniformToFill"/>
+                                                    <Border VerticalAlignment="Top" HorizontalAlignment="Right"
+                                                            Margin="8" Padding="6,2" CornerRadius="4"
+                                                            Background="#CC0F6E56" IsHitTestVisible="False"
+                                                            IsVisible="{Binding HasCover}">
+                                                        <TextBlock Text="{Binding CoverBadgeText}" FontSize="10" Foreground="White"/>
+                                                    </Border>
+                                                    <Border VerticalAlignment="Bottom" Background="#990C2A22"
+                                                            Padding="9,5" IsHitTestVisible="False">
+                                                        <TextBlock Text="⤢  点击查看高清大图 / 图集" FontSize="11"
+                                                                   Foreground="#EAFBF3"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Button>
+                                            <TextBlock Text="{Binding CoverSourceText}" FontSize="10"
+                                                       Foreground="#8A9791" TextWrapping="Wrap"
+                                                       IsVisible="{Binding HasCover}"/>
+                                            <TextBlock Text="{Binding PhotoStatusText}" FontSize="10"
+                                                       Foreground="#0F6E56" TextWrapping="Wrap"
+                                                       IsVisible="{Binding HasSelection}"/>
+
                                             <Border Background="#E7F6EF" CornerRadius="9" Padding="10,8"
                                                     IsVisible="{Binding HasSelection}">
                                                 <TextBlock Text="{Binding DetailMeta}" FontSize="12"

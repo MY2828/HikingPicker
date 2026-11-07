@@ -19,12 +19,18 @@ public sealed class HikeCardViewModel : ViewModelBase
         ToggleStarCommand = new RelayCommand(_ => _owner.ToggleStar(Spot.Name));
         ViewDetailCommand = new RelayCommand(_ => _owner.SelectSpot(Spot));
         ViewMapCommand = new RelayCommand(_ => _owner.ViewOnMap(Spot));
+        ViewPhotosCommand = new RelayCommand(_ =>
+        {
+            _owner.SelectSpot(Spot);
+            _owner.OpenPhotosCommand.Execute(null);
+        });
     }
 
     public HikeSpot Spot { get; }
     public ICommand ToggleStarCommand { get; }
     public ICommand ViewDetailCommand { get; }
     public ICommand ViewMapCommand { get; }
+    public ICommand ViewPhotosCommand { get; }
 
     public string Name => Spot.Name;
     public string CityText => string.IsNullOrWhiteSpace(Spot.City) ? Spot.Province : Spot.City;

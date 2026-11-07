@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HikingPicker.Desktop.Views.PhotoWindow"
+        Width="1180" Height="820" MinWidth="880" MinHeight="620"
+        Title="景区图集" SystemDecorations="None" CanResize="True"
+        WindowStartupLocation="CenterScreen" Background="#F4F8F6"
+        FontFamily="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+
+    <Border x:Name="Shell" Margin="1" Background="#F4F8F6"
+            BorderBrush="#CBDCD2" BorderThickness="1" ClipToBounds="True">
+        <Grid RowDefinitions="56,Auto,*,Auto,Auto,Auto,Auto">
+
+            <!-- 自绘标题栏，与主窗口保持一致 -->
+            <Border Grid.Row="0" x:Name="TitleBar" PointerPressed="TitleBar_PointerPressed">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Color="#0A4034" Offset="0"/>
+                        <GradientStop Color="#0E6C55" Offset="0.58"/>
+                        <GradientStop Color="#199A74" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid ColumnDefinitions="*,Auto" Margin="18,0,10,0">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Border Width="30" Height="30" CornerRadius="9" Background="#26FFFFFF">
+                            <TextBlock Text="▣" FontSize="15" Foreground="#FFE0A6"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="{Binding TitleText}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="White" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Classes="winbtn" Content="─" Click="Minimize_Click" ToolTip.Tip="最小化"/>
+                        <Button Classes="winbtn" x:Name="MaxButton" Content="□" Click="Maximize_Click" ToolTip.Tip="最大化 / 还原"/>
+                        <Button Classes="winbtn winclose" Content="✕" Click="Close_Click" ToolTip.Tip="关闭"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 景区信息与联网开关 -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="20,12,20,10">
+                <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Text="{Binding SubtitleText}" FontSize="11" Foreground="#778A80" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="#0F6E56" TextWrapping="Wrap"/>
+                </StackPanel>
+                <CheckBox Grid.Column="1" Content="联网检索景区真实图片" FontSize="11"
+                          IsChecked="{Binding OnlineEnabled, Mode=TwoWay}"
+                          VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </Grid>
+
+            <!-- 高清大图：适应窗口时居中，1:1 时可滚动 -->
+            <Border Grid.Row="2" Margin="20,0" Background="#16241F" CornerRadius="12" ClipToBounds="True">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Image Source="{Binding CurrentImage}" Stretch="{Binding ImageStretch}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </ScrollViewer>
+            </Border>
+
+            <!-- 当前图片信息 -->
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="20,10,20,4">
+                <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock Text="{Binding CurrentTitle}" FontSize="12" FontWeight="SemiBold"
+                               Foreground="#1B332A" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding CurrentDetail}" FontSize="10" Foreground="#778A80" TextWrapping="Wrap"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="12" Foreground="#0F6E56"
+                           VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </Grid>
+
+            <!-- 缩略图条 -->
+            <ScrollViewer Grid.Row="4" Height="72" Margin="20,0,20,8"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Thumbs}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="8"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Classes="thumb" Width="108" Height="64" Command="{Binding SelectCommand}">
+                                <Grid ClipToBounds="True">
+                                    <Image Source="{Binding Thumb}" Stretch="UniformToFill"/>
+                                    <Border Background="#990B1F18" VerticalAlignment="Bottom" Padding="4,2"
+                                            IsHitTestVisible="False">
+                                        <TextBlock Text="{Binding Badge}" FontSize="9" Foreground="White"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </Border>
+                                    <Border BorderBrush="#FFD98A" BorderThickness="3" CornerRadius="6"
+                                            IsVisible="{Binding IsCurrent}" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- 工具条 -->
+            <WrapPanel Grid.Row="5" Margin="20,0,20,8" Orientation="Horizontal">
+                <Button Content="‹ 上一张" Command="{Binding PrevCommand}" FontSize="11" Padding="12,5" Margin="0,0,6,0"/>
+                <Button Content="下一张 ›" Command="{Binding NextCommand}" FontSize="11" Padding="12,5" Margin="0,0,6,0"/>
+                <Button Content="{Binding ZoomButtonText}" Command="{Binding ToggleZoomCommand}" FontSize="11" Padding="12,5" Margin="0,0,6,0"/>
+                <Button Content="重新检索" Command="{Binding ReloadCommand}" FontSize="11" Padding="12,5" Margin="0,0,6,0"/>
+                <Button Content="另存为" Command="{Binding SaveCommand}" FontSize="11" Padding="12,5" Margin="0,0,6,0"/>
+                <Button Content="打开照片目录" Command="{Binding OpenFolderCommand}" FontSize="11" Padding="12,5" Margin="0,0,6,0"/>
+                <Button Content="查看来源页" Command="{Binding OpenSourceCommand}" FontSize="11" Padding="12,5"/>
+            </WrapPanel>
+
+            <!-- 免责声明 -->
+            <TextBlock Grid.Row="6" Margin="20,0,20,14" Text="{Binding DisclaimerText}"
+                       FontSize="10" Foreground="#8A9791" TextWrapping="Wrap"/>
+
+            <!-- 无边框窗口的右下角缩放热区 -->
+            <Border Grid.RowSpan="7" Width="16" Height="16" Background="Transparent"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    PointerPressed="Resize_PointerPressed"/>
+        </Grid>
+    </Border>
+</Window>

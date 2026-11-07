@@ -35,6 +35,8 @@ public sealed class FileDialogService : IFileDialogService
         var type = extension switch
         {
             "gpx" => new FilePickerFileType("GPX 轨迹") { Patterns = new[] { "*.gpx" } },
+            "jpg" or "jpeg" or "png" or "webp" or "bmp" =>
+                new FilePickerFileType("图片") { Patterns = new[] { "*.jpg", "*.jpeg", "*.png", "*.webp", "*.bmp" } },
             _ => new FilePickerFileType("CSV 表格") { Patterns = new[] { "*.csv" } }
         };
 
