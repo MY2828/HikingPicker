@@ -116,6 +116,16 @@ internal static class Program
             log.AppendLine($"中山 + 轻松: {service.Query(new HikeQuery { City = CityFilter.Zhongshan, Level = 2 }).Count}");
             log.AppendLine($"四川: {service.Query(new HikeQuery { Province = "四川" }).Count} / 广东: {service.Query(new HikeQuery { Province = "广东" }).Count}");
 
+            // 本轮新增：县域 A 级景区 + 季节 / 参考热度 / 地形 / 轨迹来源四个组合筛选维度
+            var countySpots = spots.Where(s => !string.IsNullOrWhiteSpace(s.Grade)).ToList();
+            var ningdu = spots.FirstOrDefault(s => s.Name.Contains("翠微峰"));
+            log.AppendLine($"县域 4A 景区: {countySpots.Count} 条 / 覆盖县市 {countySpots.Select(s => s.Province + s.City).Distinct().Count()} 个");
+            log.AppendLine($"用户点名样例: 宁都翠微峰 = {(ningdu is null ? "缺失" : $"OK / 城市={ningdu.City} / 徽标={ningdu.SourceBadgeText} / 季节={ningdu.SeasonText} / 热度={ningdu.Popularity}")}");
+            log.AppendLine($"组合筛选: 4A景区标签 {service.Query(new HikeQuery { Tags = new HashSet<string> { "4A景区" } }).Count} 条 / 春季 {service.Query(new HikeQuery { Season = "春" }).Count} 条 / 冬季 {service.Query(new HikeQuery { Season = "冬" }).Count} 条");
+            log.AppendLine($"组合筛选: 热门 {service.Query(new HikeQuery { PopularityTier = HikeInsights.PopularityOptions[1] }).Count} 条 / 险道野路 {service.Query(new HikeQuery { Terrain = "险道野路" }).Count} 条 / 仅示意走向 {service.Query(new HikeQuery { TrackSource = "仅示意走向" }).Count} 条");
+            log.AppendLine($"热度排序首位: {service.Query(new HikeQuery { Sort = SortMode.ByPopularity }).FirstOrDefault()?.Name}");
+            log.AppendLine($"季节分布: {string.Join(" ", new[] { "春", "夏", "秋", "冬", "四季" }.Select(k => k + spots.Count(s => s.Seasons.Contains(k))))}");
+
             // 省份 → 城市联动
             var gdCities = service.CityOptionsFor("广东");
             var scCities = service.CityOptionsFor("四川");
@@ -191,6 +201,30 @@ internal static class Program
                 var mapPng = Path.Combine(AppContext.BaseDirectory, "selftest-map.png");
                 using (var fs = File.Create(mapPng)) bitmap.Save(fs);
                 log.AppendLine($"离屏渲染图已保存: {Path.GetFileName(mapPng)}");
+
+                // 三种形态各渲染一张，便于核对「往返是叶形、环线闭合、穿越单向」的视觉效果
+                var triSpot = spots.First(s => s.Name == "五桂山主峰");
+                foreach (var kindName in new[] { "往返", "环线", "穿越" })
+                {
+                    var route = triSpot.Routes.FirstOrDefault(r => r.Kind == kindName);
+                    if (route is null) continue;
+                    var view = new MapViewControl
+                    {
+                        Width = 700, Height = 470,
+                        Spots = routeMap.Spots,
+                        SelectedSpot = triSpot,
+                        Route = route
+                    };
+                    view.Measure(new Size(700, 470));
+                    view.Arrange(new Rect(0, 0, 700, 470));
+                    view.FitRoute();
+                    using var bmp = new RenderTargetBitmap(new PixelSize(700, 470), new Vector(96, 96));
+                    using (var ctx = bmp.CreateDrawingContext()) view.Render(ctx);
+                    var file = Path.Combine(AppContext.BaseDirectory, $"selftest-{kindName}.png");
+                    using var stream = File.Create(file);
+                    bmp.Save(stream);
+                }
+                log.AppendLine($"三形态渲染图: {string.Join(" / ", triSpot.Routes.Select(r => r.Kind))}");
             }
             catch (Exception ex)
             {
@@ -263,6 +297,33 @@ internal static class Program
             log.AppendLine($"分页翻页: {vm.PageText} / 本页卡片 {vm.Results.Count} 条 / 上一页可用={vm.CanPrevPage}");
             vm.PrevPageCommand.Execute(null);
             log.AppendLine($"分页返回: {vm.PageText}");
+
+            // 实测 GPS 接入通道：把一个临时 GPX 放进用户 gpx\ 目录，验证自动挂载与「含实测 GPS」筛选。
+            // 只用唯一文件名的探针文件，finally 里精确删除，不碰用户自己的 GPX。
+            var gpxFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HikingPicker", "gpx");
+            var probeGpx = Path.Combine(gpxFolder, "__selftest_gpx_probe__.gpx");
+            try
+            {
+                Directory.CreateDirectory(gpxFolder);
+                File.WriteAllText(probeGpx,
+                    "<gpx version=\"1.1\" creator=\"selftest\"><trk><name>五桂山主峰</name><trkseg>" +
+                    "<trkpt lat=\"22.5400\" lon=\"113.4400\"><ele>230</ele></trkpt>" +
+                    "<trkpt lat=\"22.5430\" lon=\"113.4430\"><ele>330</ele></trkpt>" +
+                    "<trkpt lat=\"22.5460\" lon=\"113.4460\"><ele>530</ele></trkpt>" +
+                    "</trkseg></trk></gpx>", Encoding.UTF8);
+                var probeRepo = new JsonHikeRepository();
+                var probeSpot = probeRepo.GetAll().First(s => s.Name == "五桂山主峰");
+                var probeService = new HikeService(probeRepo, new JsonStarStore());
+                log.AppendLine($"GPX 自动挂载: 条数={probeRepo.BundledGpxTrackCount} / 明细「{probeRepo.BundledGpxReport}」 / 实测路线 {probeSpot.Routes.Count(r => r.IsMeasured)} 条 / 首条={probeSpot.DefaultRoute?.BadgeText}");
+                log.AppendLine($"含实测 GPS 筛选: {probeService.Query(new HikeQuery { TrackSource = "含实测 GPS" }).Count} 条 / 示意轨迹筛选: {probeService.Query(new HikeQuery { TrackSource = "仅示意走向" }).Count} 条");
+            }
+            finally
+            {
+                try { if (File.Exists(probeGpx)) File.Delete(probeGpx); }
+                catch (Exception) { /* 探针清理失败不掩盖自检结论 */ }
+            }
+
             log.AppendLine("自检完成: OK");
         }
         catch (Exception ex)

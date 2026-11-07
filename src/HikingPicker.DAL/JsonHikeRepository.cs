@@ -45,8 +45,17 @@ public sealed class JsonHikeRepository : IHikeRepository
         raw.AddRange(LoadPlain(_cachePath));
 
         _spots = Deduplicate(raw);
+        // 公开的实测 GPX 放到 Data\gpx\ 或用户目录 gpx\ 下即可自动挂到同名线路，
+        // 挂上后 RouteCatalog 会生成「实测 GPS 轨迹」并排在该线路路线列表第一位。
+        AttachBundledGpx(_spots);
         foreach (var spot in _spots) Normalize(spot);
     }
+
+    /// <summary>自动挂载的实测轨迹条数，供自检与界面状态栏显示。</summary>
+    public int BundledGpxTrackCount { get; private set; }
+
+    /// <summary>自动挂载明细：文件名 → 命中的线路名。</summary>
+    public string BundledGpxReport { get; private set; } = "未放入 GPX 文件";
 
     public IReadOnlyList<HikeSpot> GetAll()
     {
@@ -159,6 +168,63 @@ public sealed class JsonHikeRepository : IHikeRepository
         _ => 2
     };
 
+    /// <summary>
+    /// 扫描 Data\gpx\（随程序分发）与 %LOCALAPPDATA%\HikingPicker\gpx\（用户自己放）下的 GPX，
+    /// 按文件名或轨道名匹配同名线路，把实测轨迹点挂上去。匹配不到的不新建线路，避免污染全库。
+    /// 这是「有公开 GPX 就走实测轨迹」的落地通道：没有 GPX 的线路仍保留示意走向并明确标注。
+    /// </summary>
+    private void AttachBundledGpx(List<HikeSpot> spots)
+    {
+        var folders = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "Data", "gpx"),
+            Path.Combine(Path.GetDirectoryName(_importedPath)!, "gpx")
+        };
+        var matched = new List<string>();
+
+        // 用户目录恒可写，先把 gpx 文件夹建好，用户不用猜该把公开轨迹放哪。
+        try { Directory.CreateDirectory(folders[1]); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+
+        foreach (var folder in folders.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!Directory.Exists(folder)) continue;
+            string[] files;
+            try { files = Directory.GetFiles(folder, "*.gpx", SearchOption.TopDirectoryOnly); }
+            catch (IOException) { continue; }
+            catch (UnauthorizedAccessException) { continue; }
+
+            foreach (var file in files)
+            {
+                IReadOnlyList<HikeSpot> tracks;
+                try { tracks = HikeImportExport.FromGpx(file); }
+                catch (Exception) { continue; } // 单个坏文件不应拖垮整个离线库
+
+                foreach (var track in tracks)
+                {
+                    if (track.TrackPoints.Count < 2) continue;
+                    var key = track.Name.Trim();
+                    var target = spots.FirstOrDefault(s => s.Name == key);
+                    if (target is null && key.Length >= 3)
+                        target = spots.Where(s => s.Name.Contains(key, StringComparison.Ordinal))
+                            .OrderBy(s => s.Name.Length).FirstOrDefault();
+                    if (target is null) continue;
+
+                    // 用户手工导入的轨迹优先，不被随包 GPX 覆盖。
+                    if (target.Source == "自建导入" && target.TrackPoints.Count > 1) continue;
+                    target.TrackPoints = track.TrackPoints;
+                    track.Tags.ForEach(t => { if (!target.Tags.Contains(t)) target.Tags.Add(t); });
+                    if (!target.Tags.Contains("实测轨迹")) target.Tags.Add("实测轨迹");
+                    matched.Add($"{Path.GetFileName(file)}→{target.Name}");
+                    BundledGpxTrackCount++;
+                }
+            }
+        }
+
+        BundledGpxReport = matched.Count == 0 ? "未放入 GPX 文件" : string.Join(" / ", matched);
+    }
+
     /// <summary>兼容最初的 54 条数据：补上省份、大区、来源和示意坐标。</summary>
     private static void Normalize(HikeSpot spot)
     {
@@ -169,6 +235,7 @@ public sealed class JsonHikeRepository : IHikeRepository
             spot.Region = ProvinceCatalog.RegionOf(spot.Province);
         FillApproximateCoordinate(spot);
         RouteCatalog.Attach(spot);
+        HikeInsights.Enrich(spot);
     }
 
     private static readonly Dictionary<string, (double Lat, double Lon)> CityCenters = new(StringComparer.Ordinal)
