@@ -23,12 +23,28 @@ internal static class Program
             return;
         }
 
+        if (args.Any(a => string.Equals(a, "--phototest", StringComparison.OrdinalIgnoreCase)))
+        {
+            RunPhotoTest(args);
+            return;
+        }
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            try { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "crash.txt"),
+                e.ExceptionObject?.ToString() ?? "unknown", Encoding.UTF8); }
+            catch (Exception) { /* 诊断文件写不了就算了 */ }
+        };
+
         App.AutoGuest = args.Any(a => string.Equals(a, "--guest", StringComparison.OrdinalIgnoreCase));
         App.DebugView = args.FirstOrDefault(a => a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase))
             ?.Split('=', 2)[1];
+        App.DebugPick = args.FirstOrDefault(a => a.StartsWith("--name=", StringComparison.OrdinalIgnoreCase))
+            ?.Split('=', 2)[1];
         var rest = args.Where(a =>
             !string.Equals(a, "--guest", StringComparison.OrdinalIgnoreCase) &&
-            !a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase)).ToArray();
+            !a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase) &&
+            !a.StartsWith("--name=", StringComparison.OrdinalIgnoreCase)).ToArray();
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(rest);
     }
@@ -44,6 +60,48 @@ internal static class Program
         private UserDatabase _db = new();
         public UserDatabase Load() => _db;
         public void Save(UserDatabase database) => _db = database;
+    }
+
+    /// <summary>
+    /// 图片源链路排查：--phototest [--name=景区名] [--offline] [--refresh]
+    /// 会真实访问图片检索服务并把结果写入程序目录 phototest.txt（图片缓存在本机用户目录）。
+    /// 主自检不联网，这里单独留一个手动入口，方便验证网络、防盗链与图源可用性。
+    /// </summary>
+    private static void RunPhotoTest(string[] args)
+    {
+        var log = new StringBuilder();
+        try
+        {
+            var name = args.FirstOrDefault(a => a.StartsWith("--name=", StringComparison.OrdinalIgnoreCase))
+                ?.Split('=', 2)[1] ?? "翠微峰";
+            var repo = new JsonHikeRepository();
+            var spot = repo.GetAll().FirstOrDefault(s => s.Name.Contains(name))
+                       ?? new HikeSpot { Name = name, City = string.Empty };
+            var library = new PhotoLibrary
+            {
+                OnlineEnabled = !args.Any(a => string.Equals(a, "--offline", StringComparison.OrdinalIgnoreCase))
+            };
+            var refresh = args.Any(a => string.Equals(a, "--refresh", StringComparison.OrdinalIgnoreCase));
+
+            log.AppendLine($"景区: {spot.Name} / 城市: {spot.City} / 意境类别: {HikePhotoTheme.LabelOf(HikePhotoTheme.For(spot))}");
+            log.AppendLine($"联网检索: {(library.OnlineEnabled ? "开启" : "关闭")} / 照片目录: {library.LocalPhotoDirectory}");
+            var cover = library.GetInstantCover(spot);
+            log.AppendLine($"即时封面: {cover.BadgeText} / {cover.ResolutionText} / {Path.GetFileName(cover.FilePath)}");
+
+            var photos = library.GetPhotosAsync(spot, 5, refresh).GetAwaiter().GetResult();
+            log.AppendLine($"状态: {library.LastOnlineStatus}");
+            log.AppendLine($"图集共 {photos.Count} 张:");
+            foreach (var photo in photos)
+                log.AppendLine($"  [{photo.BadgeText}] {photo.ResolutionText,-12} {photo.Title[..Math.Min(46, photo.Title.Length)]}");
+            log.AppendLine($"文件检查: {photos.Count(p => File.Exists(p.FilePath))}/{photos.Count} 存在 / 末张为示意图={photos[^1].Kind == PhotoKind.Backdrop}");
+        }
+        catch (Exception ex)
+        {
+            log.AppendLine("ERROR: " + ex);
+        }
+
+        try { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "phototest.txt"), log.ToString(), Encoding.UTF8); }
+        catch (Exception) { /* 排查工具写不了文件不影响主程序 */ }
     }
 
     /// <summary>
@@ -243,6 +301,7 @@ internal static class Program
             }
             log.AppendLine($"应用图标: 存在={File.Exists(iconPath)} 格式OK={iconOk} 尺寸帧数={iconFrames}");
 
+            App.DisablePhotoOnline = true;      // 自检不发起任何图片请求
             var window = new MainWindow();
             var vm = (MainWindowViewModel)window.DataContext!;
             log.AppendLine($"窗体创建: OK / 标题栏=自绘 / 登录覆盖层可见={vm.IsLoginVisible}");
@@ -280,6 +339,7 @@ internal static class Program
             vm.SelectRoute(vm.RouteOptions[0].Route);
             vm.SavePreference();
             log.AppendLine($"用户记录: 最近查看 {vm.RecentCount} 条 / 记住路线 {vm.SavedRouteChoiceCount} 条 / 筛选摘要「{vm.PreferenceSummaryText}」");
+            log.AppendLine($"卡片图片入口: 图集命令可用={vm.OpenPhotosCommand.CanExecute(null)} / 封面已加载={vm.HasCover} / 状态「{vm.PhotoStatusText}」");
 
             var largeMap = new TrackWindow(target, target.DefaultRoute, vm.MapSpots, new FileDialogService(window));
             log.AppendLine($"独立轨迹地图窗口: {largeMap.Title} / 窗口图标={(window.Icon is null ? "未加载" : "已加载")}");
@@ -322,6 +382,45 @@ internal static class Program
             {
                 try { if (File.Exists(probeGpx)) File.Delete(probeGpx); }
                 catch (Exception) { /* 探针清理失败不掩盖自检结论 */ }
+            }
+
+            // 景区图片库：只验离线链路，临时目录 + 一次性探针照片，finally 精确清理
+            var photoRoot = Path.Combine(Path.GetTempPath(), "hp-selftest-photos-" + Guid.NewGuid().ToString("N")[..8]);
+            try
+            {
+                var backdropDir = Path.Combine(AppContext.BaseDirectory, "Assets", "Backdrops");
+                var keys = HikePhotoTheme.Keys;
+                var hdCount = keys.Count(k =>
+                {
+                    var f = Path.Combine(backdropDir, $"backdrop-{k}.jpg");
+                    return File.Exists(f) && ImageProbe.ReadSize(f).Width >= 1600;
+                });
+                log.AppendLine($"内置意境图: {hdCount}/{keys.Length} 张 ≥1600px / 当前景区归类 {HikePhotoTheme.LabelOf(HikePhotoTheme.For(target))}");
+
+                var photoLib = new PhotoLibrary(photoRoot) { OnlineEnabled = false };
+                var photoSpot = new JsonHikeRepository().GetAll().First(s => s.Name.Contains("翠微峰"));
+                var instant = photoLib.GetInstantCover(photoSpot);
+                var emptyGallery = photoLib.GetPhotosAsync(photoSpot, 3).GetAwaiter().GetResult();
+                log.AppendLine($"图片库离线兜底: 封面={instant.BadgeText} / 图集 {emptyGallery.Count} 张 / 末张为示意图={emptyGallery[^1].Kind == PhotoKind.Backdrop} / 状态「{photoLib.LastOnlineStatus}」");
+
+                var probePhoto = Path.Combine(photoLib.LocalPhotoDirectory, photoSpot.Name + "-1.jpg");
+                File.Copy(Path.Combine(backdropDir, "backdrop-danxia.jpg"), probePhoto, true);
+                var localGallery = photoLib.GetPhotosAsync(photoSpot, 3).GetAwaiter().GetResult();
+                var localCover = photoLib.GetInstantCover(photoSpot);
+                log.AppendLine($"图片库本地优先: 本地 {localGallery.Count(p => p.Kind == PhotoKind.Local)} 张 / 封面={localCover.BadgeText} / 封面尺寸 {localCover.ResolutionText}");
+
+                // 图集窗口命令级验证：切换、缩放、来源标注都在无界面下跑通
+                var galleryVm = new PhotoGalleryViewModel(photoSpot, photoLib, new FileDialogService(window));
+                galleryVm.ReloadAsync(false).GetAwaiter().GetResult();
+                var firstTitle = galleryVm.CurrentTitle;
+                galleryVm.NextCommand.Execute(null);
+                galleryVm.ToggleZoomCommand.Execute(null);
+                log.AppendLine($"图集交互: {galleryVm.CountText} / 切换后换图={galleryVm.CurrentTitle != firstTitle} / 缩放={galleryVm.ZoomButtonText} / Stretch={galleryVm.ImageStretch} / 缩略图 {galleryVm.Thumbs.Count} 格");
+            }
+            finally
+            {
+                try { if (Directory.Exists(photoRoot)) Directory.Delete(photoRoot, true); }
+                catch (Exception) { /* 临时目录清理失败不影响自检结论 */ }
             }
 
             log.AppendLine("自检完成: OK");

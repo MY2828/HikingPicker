@@ -24,6 +24,15 @@ except Exception:
 
 user32.FindWindowW.argtypes = [w.LPCWSTR, w.LPCWSTR]
 user32.FindWindowW.restype = w.HWND
+user32.IsWindowVisible.argtypes = [w.HWND]
+user32.IsWindowVisible.restype = ctypes.c_bool
+user32.GetWindowTextLengthW.argtypes = [w.HWND]
+user32.GetWindowTextLengthW.restype = ctypes.c_int
+user32.GetWindowTextW.argtypes = [w.HWND, w.LPWSTR, ctypes.c_int]
+user32.GetWindowTextW.restype = ctypes.c_int
+ENUM_WINDOW_PROC = ctypes.WINFUNCTYPE(ctypes.c_bool, w.HWND, w.LPARAM)
+user32.EnumWindows.argtypes = [ENUM_WINDOW_PROC, w.LPARAM]
+user32.EnumWindows.restype = ctypes.c_bool
 user32.GetWindowRect.argtypes = [w.HWND, ctypes.POINTER(w.RECT)]
 user32.GetDC.argtypes = [w.HWND]
 user32.GetDC.restype = w.HDC
@@ -67,13 +76,37 @@ def png(width, height, rows):
             + chunk(b"IEND", b""))
 
 
+def find_by_title(keyword):
+    """按标题关键字找可见顶层窗口，方便抓图集 / 轨迹地图这类子窗口。"""
+    found = []
+
+    @ENUM_WINDOW_PROC
+    def callback(hwnd, _):
+        if not user32.IsWindowVisible(hwnd):
+            return True
+        length = user32.GetWindowTextLengthW(hwnd)
+        if length <= 0:
+            return True
+        buf = ctypes.create_unicode_buffer(length + 1)
+        user32.GetWindowTextW(hwnd, buf, length + 1)
+        if keyword in buf.value:
+            found.append(hwnd)
+            return False
+        return True
+
+    user32.EnumWindows(callback, 0)
+    return found[0] if found else 0
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "tools/window-check.png"
+    # 第二个参数可指定窗口标题关键字，例如 "景区图集"
+    keyword = sys.argv[2] if len(sys.argv) > 2 else "峦途"
     hwnd = 0
     for _ in range(20):
-        hwnd = user32.FindWindowW(None, "峦途 · 全国登山路线选择器")
-        if not hwnd:
-            hwnd = user32.FindWindowW(None, "全国登山路线选择器")
+        hwnd = find_by_title(keyword)
+        if not hwnd and keyword == "峦途":
+            hwnd = find_by_title("全国登山路线选择器")
         if hwnd:
             break
         time.sleep(0.5)
