@@ -1,5 +1,19 @@
+# ---------- 构建产物 ----------
 bin/
 obj/
 .vs/
 *.user
+*.suo
+*.userosscache
+
+# ---------- 运行期 / 自检产物 ----------
 selftest.txt
+selftest-*.png
+tools/*.png
+*.verification-backup*
+
+# ---------- 本地用户数据（%LOCALAPPDATA%\HikingPicker，不入库） ----------
+users.json
+stars.json
+imported.json
+osm-cache.json
