@@ -28,6 +28,7 @@
 
             <TextBlock Text="{Binding MetaText}" FontSize="11" Foreground="#68766F" TextWrapping="Wrap"/>
             <TextBlock Text="{Binding Tags}" FontSize="11" Foreground="#0F6E56" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding InsightText}" FontSize="10" Foreground="#7A6152" TextWrapping="Wrap"/>
             <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#3D4A45"
                        TextWrapping="Wrap" MaxLines="3"/>
             <TextBlock Text="{Binding NavText}" FontSize="11" Foreground="#8A9791" TextWrapping="Wrap"/>

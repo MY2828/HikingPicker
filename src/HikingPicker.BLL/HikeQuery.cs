@@ -12,7 +12,8 @@ public enum SortMode
     Default,
     ByDuration,
     ByElevation,
-    ByName
+    ByName,
+    ByPopularity
 }
 
 /// <summary>一次筛选的全部条件，作为值对象从 UI 层传给业务层。</summary>
@@ -34,6 +35,19 @@ public sealed class HikeQuery
 
     public int? Level { get; init; }
     public IReadOnlySet<string> Tags { get; init; } = new HashSet<string>();
+
+    /// <summary>季节：全部季节 / 春 / 夏 / 秋 / 冬 / 四季皆宜。</summary>
+    public string? Season { get; init; }
+
+    /// <summary>参考热度档：全部热度 / 热门（70+） / 小众（50–69） / 冷门（<50）。</summary>
+    public string? PopularityTier { get; init; }
+
+    /// <summary>地形难度：全部地形 / 平缓步道 / 常规山径 / 陡坡登高 / 长线穿越 / 险道野路。</summary>
+    public string? Terrain { get; init; }
+
+    /// <summary>轨迹来源：全部轨迹 / 含实测 GPS / 仅示意走向。</summary>
+    public string? TrackSource { get; init; }
+
     public string Keyword { get; init; } = string.Empty;
     public SortMode Sort { get; init; } = SortMode.Default;
 }

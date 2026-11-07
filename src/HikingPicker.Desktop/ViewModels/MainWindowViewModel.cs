@@ -33,6 +33,10 @@ public sealed class MainWindowViewModel : ViewModelBase
     private string _selectedCity = "全部城市";
     private string _selectedLevel = "全部强度";
     private string _selectedSort = "默认（强度 → 耗时）";
+    private string _selectedSeason = "全部季节";
+    private string _selectedPopularity = "全部热度";
+    private string _selectedTerrain = "全部地形";
+    private string _selectedTrackSource = "全部轨迹";
     private string _keyword = string.Empty;
     private string _statusText = string.Empty;
     private string[] _cityOptions = { "全部城市" };
@@ -149,14 +153,22 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     public string[] SortOptions { get; } =
     {
-        "默认（强度 → 耗时）", "耗时从短到长", "海拔从高到低", "按名称"
+        "默认（强度 → 耗时）", "耗时从短到长", "海拔从高到低", "按名称", "参考热度从高到低"
     };
+
+    /// <summary>季节 / 参考热度 / 地形 / 轨迹来源：四个新增的组合筛选维度。</summary>
+    public string[] SeasonOptions => HikeInsights.SeasonOptions;
+    public string[] PopularityOptions => HikeInsights.PopularityOptions;
+    public string[] TerrainOptions => HikeInsights.TerrainOptions;
+    public string[] TrackSourceOptions => HikeInsights.TrackSourceOptions;
 
     public int TotalCount => _service.All.Count;
     public int ProvinceCount => _service.All.Where(s => !string.IsNullOrWhiteSpace(s.Province))
         .Select(s => s.Province).Distinct(StringComparer.Ordinal).Count();
     public int OfficialCount => _service.All.Count(s => s.IsOfficialTrail);
     public int ScenicCount => _service.All.Count(s => s.IsScenicRoute);
+    public int CountyCount => _service.All.Count(s => !string.IsNullOrWhiteSpace(s.Grade));
+    public int MeasuredCount => _service.All.Count(s => s.HasMeasuredRoute);
     public int OnlineCount => _service.All.Count(s => s.Source == "开放数据");
     public int RouteTotalCount => _service.All.Sum(s => s.Routes.Count);
     public bool IsOnline => _online.IsOnline;
@@ -249,6 +261,10 @@ public sealed class MainWindowViewModel : ViewModelBase
         _session.Pref.City = SelectedCity;
         _session.Pref.Level = SelectedLevel;
         _session.Pref.Sort = SelectedSort;
+        _session.Pref.Season = SelectedSeason;
+        _session.Pref.Popularity = SelectedPopularity;
+        _session.Pref.Terrain = SelectedTerrain;
+        _session.Pref.TrackSource = SelectedTrackSource;
         _session.Pref.Keyword = Keyword;
         _session.Pref.Tags = TagOptions.Where(t => t.IsSelected).Select(t => t.Name).ToList();
         _session.Pref.MainTabIndex = MainTabIndex;
@@ -269,6 +285,10 @@ public sealed class MainWindowViewModel : ViewModelBase
             _selectedProvince = ProvinceOptions.Contains(pref.Province) ? pref.Province : ProvinceOptions[0];
             _selectedLevel = LevelOptions.Contains(pref.Level) ? pref.Level : LevelOptions[0];
             _selectedSort = SortOptions.Contains(pref.Sort) ? pref.Sort : SortOptions[0];
+            _selectedSeason = SeasonOptions.Contains(pref.Season) ? pref.Season : SeasonOptions[0];
+            _selectedPopularity = PopularityOptions.Contains(pref.Popularity) ? pref.Popularity : PopularityOptions[0];
+            _selectedTerrain = TerrainOptions.Contains(pref.Terrain) ? pref.Terrain : TerrainOptions[0];
+            _selectedTrackSource = TrackSourceOptions.Contains(pref.TrackSource) ? pref.TrackSource : TrackSourceOptions[0];
             _keyword = pref.Keyword ?? string.Empty;
 
             foreach (var old in TagOptions) old.PropertyChanged -= OnTagChanged;
@@ -287,6 +307,10 @@ public sealed class MainWindowViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedCity));
             OnPropertyChanged(nameof(SelectedLevel));
             OnPropertyChanged(nameof(SelectedSort));
+            OnPropertyChanged(nameof(SelectedSeason));
+            OnPropertyChanged(nameof(SelectedPopularity));
+            OnPropertyChanged(nameof(SelectedTerrain));
+            OnPropertyChanged(nameof(SelectedTrackSource));
             OnPropertyChanged(nameof(Keyword));
 
             ApplyQuery();
@@ -339,6 +363,30 @@ public sealed class MainWindowViewModel : ViewModelBase
     {
         get => _selectedSort;
         set { if (SetField(ref _selectedSort, value)) ApplyQuery(); }
+    }
+
+    public string SelectedSeason
+    {
+        get => _selectedSeason;
+        set { if (SetField(ref _selectedSeason, value)) ApplyQuery(); }
+    }
+
+    public string SelectedPopularity
+    {
+        get => _selectedPopularity;
+        set { if (SetField(ref _selectedPopularity, value)) ApplyQuery(); }
+    }
+
+    public string SelectedTerrain
+    {
+        get => _selectedTerrain;
+        set { if (SetField(ref _selectedTerrain, value)) ApplyQuery(); }
+    }
+
+    public string SelectedTrackSource
+    {
+        get => _selectedTrackSource;
+        set { if (SetField(ref _selectedTrackSource, value)) ApplyQuery(); }
     }
 
     public string Keyword
@@ -463,7 +511,11 @@ public sealed class MainWindowViewModel : ViewModelBase
         ? "登山路线选择"
         : $"登山路线选择 · {SelectedSpot.Routes.Count} 条可选";
 
-    public string RouteMetaText => SelectedRoute?.MetaText ?? string.Empty;
+    public string RouteMetaText => SelectedRoute is null
+        ? string.Empty
+        : string.IsNullOrEmpty(SelectedRoute.AltText)
+            ? SelectedRoute.MetaText
+            : $"{SelectedRoute.MetaText}　·　{SelectedRoute.AltText}";
     public string RouteNoteText => SelectedRoute?.Note ?? string.Empty;
     public string RouteBadgeText => SelectedRoute?.BadgeText ?? string.Empty;
 
@@ -796,7 +848,8 @@ public sealed class MainWindowViewModel : ViewModelBase
         foreach (var name in new[]
         {
             nameof(TotalCount), nameof(ProvinceCount), nameof(OfficialCount),
-            nameof(OnlineCount), nameof(RouteTotalCount), nameof(ScenicCount)
+            nameof(OnlineCount), nameof(RouteTotalCount), nameof(ScenicCount),
+            nameof(CountyCount), nameof(MeasuredCount)
         }) OnPropertyChanged(name);
     }
 
@@ -818,6 +871,10 @@ public sealed class MainWindowViewModel : ViewModelBase
             ProvinceLevelOnly = isProvinceLevel,
             Level = levelIndex > 0 ? levelIndex : null,
             Tags = tags,
+            Season = SelectedSeason,
+            PopularityTier = SelectedPopularity,
+            Terrain = SelectedTerrain,
+            TrackSource = SelectedTrackSource,
             Keyword = Keyword,
             Sort = sortIndex >= 0 ? (SortMode)sortIndex : SortMode.Default
         };
@@ -878,6 +935,10 @@ public sealed class MainWindowViewModel : ViewModelBase
         _selectedCity = "全部城市";
         _selectedLevel = LevelOptions[0];
         _selectedSort = SortOptions[0];
+        _selectedSeason = SeasonOptions[0];
+        _selectedPopularity = PopularityOptions[0];
+        _selectedTerrain = TerrainOptions[0];
+        _selectedTrackSource = TrackSourceOptions[0];
         _keyword = string.Empty;
         foreach (var tag in TagOptions) tag.IsSelected = false;
 
@@ -886,6 +947,10 @@ public sealed class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelectedCity));
         OnPropertyChanged(nameof(SelectedLevel));
         OnPropertyChanged(nameof(SelectedSort));
+        OnPropertyChanged(nameof(SelectedSeason));
+        OnPropertyChanged(nameof(SelectedPopularity));
+        OnPropertyChanged(nameof(SelectedTerrain));
+        OnPropertyChanged(nameof(SelectedTrackSource));
         OnPropertyChanged(nameof(Keyword));
 
         ApplyQuery();

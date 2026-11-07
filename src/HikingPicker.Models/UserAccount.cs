@@ -33,6 +33,10 @@ public sealed class UserPreference
     public string City { get; set; } = "全部城市";
     public string Level { get; set; } = "全部强度";
     public string Sort { get; set; } = "默认（强度 → 耗时）";
+    public string Season { get; set; } = "全部季节";
+    public string Popularity { get; set; } = "全部热度";
+    public string Terrain { get; set; } = "全部地形";
+    public string TrackSource { get; set; } = "全部轨迹";
     public string Keyword { get; set; } = string.Empty;
     public List<string> Tags { get; set; } = new();
     public List<string> Stars { get; set; } = new();
@@ -54,6 +58,10 @@ public sealed class UserPreference
             if (Province != "全部省份") parts.Add(Province);
             if (City != "全部城市") parts.Add(City);
             if (Level != "全部强度") parts.Add(Level);
+            if (Season != "全部季节") parts.Add(Season);
+            if (Popularity != "全部热度") parts.Add(Popularity);
+            if (Terrain != "全部地形") parts.Add(Terrain);
+            if (TrackSource != "全部轨迹") parts.Add(TrackSource);
             if (!string.IsNullOrWhiteSpace(Keyword)) parts.Add("搜索「" + Keyword + "」");
             if (Tags.Count > 0) parts.Add(Tags.Count + " 个看点");
             return parts.Count == 0 ? "全部线路（未设置筛选）" : string.Join(" · ", parts);

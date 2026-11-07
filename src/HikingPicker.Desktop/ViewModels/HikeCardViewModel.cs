@@ -32,6 +32,21 @@ public sealed class HikeCardViewModel : ViewModelBase
     public string Description => Spot.Description;
     public string Tags => string.Join("   ", Spot.Tags);
     public string NavText => "导航 / 入口：" + Spot.NavPoint;
+
+    /// <summary>组合筛选维度在卡片上的可读回显；热度如实标成离线估算，不冒充实时流量。</summary>
+    public string InsightText
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(Spot.GradeText)) parts.Add(Spot.GradeText);
+            parts.Add("适宜 " + Spot.SeasonText);
+            parts.Add(Spot.PopularityText + "（离线估算）");
+            parts.Add(Spot.Terrain);
+            if (Spot.HasMeasuredRoute) parts.Add("含实测 GPS");
+            return string.Join("   ·   ", parts);
+        }
+    }
     public string MetaText => $"{Spot.LevelText}   ·   {Spot.ElevationText}   ·   {Spot.DistanceText}   ·   {Spot.LocationText}" +
                              (Spot.HasRoutes ? $"   ·   {Spot.Routes.Count} 条路线" : string.Empty);
     public bool HasTrack => Spot.HasTrack;

@@ -70,6 +70,20 @@
                                     <TextBlock Text="省" FontSize="11" Foreground="#CFF1E2"/>
                                 </StackPanel>
                             </Border>
+                            <Border Background="#16FFFFFF" CornerRadius="12" Padding="12,5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="县域 4A" FontSize="11" Foreground="#CFF1E2"/>
+                                    <TextBlock Text="{Binding CountyCount}" FontSize="11" FontWeight="Bold" Foreground="#FFE0A3"/>
+                                    <TextBlock Text="条" FontSize="11" Foreground="#CFF1E2"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#16FFFFFF" CornerRadius="12" Padding="12,5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="实测轨迹" FontSize="11" Foreground="#CFF1E2"/>
+                                    <TextBlock Text="{Binding MeasuredCount}" FontSize="11" FontWeight="Bold" Foreground="#B9F0D2"/>
+                                    <TextBlock Text="条" FontSize="11" Foreground="#CFF1E2"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -133,6 +147,24 @@
                                     <TextBlock Text="搜索" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
                                     <TextBox Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Width="190"
                                              Watermark="山名 / 省份 / 看点" FontSize="12"/>
+                                </StackPanel>
+
+                                <!-- 组合筛选第二行：季节 / 参考热度 / 地形 / 轨迹来源 -->
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock Text="季节" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding SeasonOptions}" SelectedItem="{Binding SelectedSeason}"
+                                              Width="112" FontSize="12"/>
+                                    <TextBlock Text="热度" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding PopularityOptions}" SelectedItem="{Binding SelectedPopularity}"
+                                              Width="140" FontSize="12"/>
+                                    <TextBlock Text="地形" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding TerrainOptions}" SelectedItem="{Binding SelectedTerrain}"
+                                              Width="120" FontSize="12"/>
+                                    <TextBlock Text="轨迹" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding TrackSourceOptions}" SelectedItem="{Binding SelectedTrackSource}"
+                                              Width="126" FontSize="12"/>
+                                    <TextBlock Text="热度为离线估算分，非实时浏览量；实测 GPS 需自行导入 GPX" VerticalAlignment="Center"
+                                               Foreground="#8A9791" FontSize="10" TextWrapping="Wrap" MaxWidth="330"/>
                                 </StackPanel>
 
                                 <DockPanel>
@@ -289,6 +321,8 @@
                                                                         </Grid>
                                                                         <TextBlock Text="{Binding Meta}" FontSize="10.5"
                                                                                    Foreground="#0F6E56" TextWrapping="Wrap"/>
+                                                                        <TextBlock Text="{Binding Alt}" FontSize="10"
+                                                                                   Foreground="#5C6F65" TextWrapping="Wrap"/>
                                                                         <TextBlock Text="{Binding Note}" FontSize="10.5"
                                                                                    Foreground="#778A80" TextWrapping="Wrap" MaxLines="2"/>
                                                                     </StackPanel>

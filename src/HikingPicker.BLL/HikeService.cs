@@ -9,7 +9,7 @@ public sealed class HikeService
     private static readonly string[] PreferredTags =
     {
         // 新增的「风景路线」维度放在最前面，方便一键只看全国风景路线。
-        "风景路线", "峡谷", "海岸", "梯田", "沙漠", "红叶", "湿地",
+        "风景路线", "4A景区", "实测轨迹", "峡谷", "海岸", "梯田", "沙漠", "红叶", "湿地",
         "看城", "看海", "看澳门", "日落", "亲子", "夜爬", "花木",
         "水库", "人文", "野路", "溯溪", "海岛", "缆车", "观星",
         "古道", "雪山", "云海", "日出", "森林", "草甸",
@@ -87,6 +87,10 @@ public sealed class HikeService
             && (string.IsNullOrWhiteSpace(query.Region) || spot.Region == query.Region)
             && (!query.Level.HasValue || spot.Level == query.Level.Value)
             && (query.Tags.Count == 0 || spot.Tags.Any(query.Tags.Contains))
+            && HikeInsights.MatchesSeason(spot, query.Season)
+            && HikeInsights.MatchesPopularity(spot, query.PopularityTier)
+            && (string.IsNullOrWhiteSpace(query.Terrain) || query.Terrain == "全部地形" || spot.Terrain == query.Terrain)
+            && HikeInsights.MatchesTrackSource(spot, query.TrackSource)
             && (keyword.Length == 0 || MatchesKeyword(spot, keyword)));
 
         result = query.Sort switch
@@ -94,6 +98,8 @@ public sealed class HikeService
             SortMode.ByDuration => result.OrderBy(s => s.Hours),
             SortMode.ByElevation => result.OrderByDescending(s => s.Elevation ?? 0),
             SortMode.ByName => result.OrderBy(s => s.Name, StringComparer.CurrentCulture),
+            SortMode.ByPopularity => result.OrderByDescending(s => s.Popularity)
+                .ThenBy(s => s.Level).ThenBy(s => s.Name, StringComparer.CurrentCulture),
             _ => result.OrderBy(s => s.Level).ThenBy(s => s.Hours).ThenBy(s => s.Province, StringComparer.CurrentCulture)
         };
 

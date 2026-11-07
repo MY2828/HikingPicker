@@ -23,8 +23,33 @@ public sealed class HikeSpot
     /// <summary>大区：华北 / 东北 / 华东 / 华中 / 华南 / 西南 / 西北 / 港澳台。</summary>
     public string Region { get; set; } = string.Empty;
 
-    /// <summary>数据来源：国家林草局 / 开放数据 / 攻略整理 / 自建导入。</summary>
+    /// <summary>数据来源：国家林草局 / 开放数据 / 攻略整理 / 县域 A 级景区整理 / 自建导入。</summary>
     public string Source { get; set; } = "攻略整理";
+
+    /// <summary>景区等级标记，例如「4A景区」；县域名录条目专用，普通线路为空。</summary>
+    public string Grade { get; set; } = string.Empty;
+
+    /// <summary>适宜季节（春 / 夏 / 秋 / 冬 / 四季），由看点标签与描述推导，属运行时派生数据。</summary>
+    [JsonIgnore]
+    public List<string> Seasons { get; set; } = new();
+
+    /// <summary>参考热度 0–100：离线估算分，不是实时浏览量。由公开信号与名称稳定值推导。</summary>
+    [JsonIgnore]
+    public int Popularity { get; set; }
+
+    /// <summary>地形难度分类：平缓步道 / 常规山径 / 陡坡登高 / 长线穿越 / 险道野路。</summary>
+    [JsonIgnore]
+    public string Terrain { get; set; } = string.Empty;
+
+    /// <summary>是否至少挂了一条导入的实测 GPS 轨迹（区别于示意走向）。</summary>
+    [JsonIgnore]
+    public bool HasMeasuredRoute => Routes.Any(r => r.IsMeasured);
+
+    public string SeasonText => Seasons.Count == 0 ? "四季" : string.Join(" / ", Seasons);
+
+    public string GradeText => string.IsNullOrWhiteSpace(Grade) ? string.Empty : Grade;
+
+    public string PopularityText => $"参考热度 {Popularity}";
 
     /// <summary>线路总里程（km），山头类可为空。</summary>
     public double? DistanceKm { get; set; }
@@ -90,13 +115,14 @@ public sealed class HikeSpot
         "国家林草局" => "官方步道",
         "国家体育总局" => "官方步道",
         "风景路线整理" => "风景路线",
+        "县域 A 级景区整理" => "县域 4A",
         "开放数据" => "OSM",
         "自建导入" => "我导入的",
         _ => "攻略整理"
     };
 
     /// <summary>是否属于新增的全国风景徒步路线库。</summary>
-    public bool IsScenicRoute => Source == "风景路线整理" || Source == "国家体育总局";
+    public bool IsScenicRoute => Source is "风景路线整理" or "国家体育总局" or "县域 A 级景区整理";
 
     public string LocationText =>
         string.IsNullOrEmpty(Province) ? City :
