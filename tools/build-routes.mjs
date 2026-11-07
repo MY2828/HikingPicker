@@ -94,15 +94,17 @@ function buildShape(kind, n, span, seed) {
     return pts;
   }
 
-  // 往返：u 从 0 升到 1 再回到 0；两条腿用 ±sep 在中途张开，两端重合。
+  // 往返：u 从 0 升到 1 再回到 0；两条腿分别走不同蜿蜒线路，在中途明显张开，
+  // 两端严格汇合在同一登山口——看上去就是「上山一条道、下山另一条道」的叶形。
   const teeth = 3.2 + (seed % 5) * 0.45;
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1);
     const up = t <= 0.5;
     const u = up ? t * 2 : (1 - t) * 2;
+    const fade = Math.sin(Math.PI * u); // 两端收敛为 0，保证起终点精确重合
     const x = (u - 0.5) * span * 1.18;
-    const zig = Math.sin(u * Math.PI * teeth) * span * 0.12;
-    const sep = span * 0.11 * Math.sin(Math.PI * u);
+    const zig = Math.sin(u * Math.PI * teeth + (up ? 0 : 1.35)) * span * 0.13 * fade;
+    const sep = span * 0.19 * fade;
     const side = up ? 1 : -1;
     const y = u * span * 0.30 + zig + side * sep + wob(0.02);
     pts.push([+x.toFixed(6), +y.toFixed(6)]);
@@ -257,9 +259,9 @@ function routeSetFor(spot) {
         { id: "branch", name: "支线环穿", kind: "loop", factor: 0.30, note: "在支线区域绕行一圈，串联观景点与休息点，回到同一入口。" }
       ]
     : [
-        { id: "main", name: "经典主线", kind: "traverse", factor: 1.0, note: "沿主要步道走完全程，入口与出口不同，串联沿线主要地标。" },
-        { id: "view", name: "观景环线", kind: "loop", factor: 0.85, note: "上行与下行走不同路段，串成闭合环线，回到出发点。" },
-        { id: "short", name: "轻量体验段", kind: "outback", factor: 0.50, note: "取景观集中的一小段原路往返，从同一登山口进出，适合时间有限时体验。" }
+        { id: "main", name: "经典主线", kind: "traverse", factor: 1.0, note: "沿主要步道走完全程，入口与出口不同；终点在另一侧山谷，海拔通常与登山口接近。" },
+        { id: "view", name: "观景环线", kind: "loop", factor: 0.85, note: "上行与下行走不同路段，串成闭合环线，回到出发点（终点海拔＝起点海拔）。" },
+        { id: "short", name: "轻量体验段", kind: "outback", factor: 0.50, note: "取景观集中的一小段原路往返，从同一登山口进出（终点海拔＝起点海拔），适合时间有限时体验。" }
       ];
 
   const templates = spot.scenic
@@ -267,11 +269,11 @@ function routeSetFor(spot) {
     : isLongTrail
       ? [
           { id: "segment", name: "主线分段徒步", kind: "traverse", factor: 1.0, note: "沿主线方向取一段代表性走向，入口与出口不同；实际开放路段以当地公告为准。" },
-          { id: "loop", name: "支线环穿", kind: "loop", factor: 0.42, note: "在支线区域绕行一圈，串联观景点与休息点，起终点一致便于停车。" },
-          { id: "short", name: "精华短线段", kind: "outback", factor: 0.22, note: "只走景观最集中的一小段，原路往返，从同一登山口进出。" }
+          { id: "loop", name: "支线环穿", kind: "loop", factor: 0.42, note: "在支线区域绕行一圈，串联观景点与休息点，起终点一致便于停车（终点海拔＝起点海拔）。" },
+          { id: "short", name: "精华短线段", kind: "outback", factor: 0.22, note: "只走景观最集中的一小段，原路往返，从同一登山口进出（终点海拔＝起点海拔）。" }
         ]
       : [
-          { id: "classic", name: "经典登顶往返线", kind: "outback", factor: 1.0, note: "从常规登山口沿主径盘升，登顶后沿另一条小径折返，回到同一登山口。" },
+          { id: "classic", name: "经典登顶往返线", kind: "outback", factor: 1.0, note: "从常规登山口沿主径盘升，登顶后沿另一条小径折返，回到同一登山口（终点海拔＝起点海拔）。" },
           { id: "ridge", name: "山脊环线", kind: "loop", factor: 1.18, note: "上行与下行走不同山脊，串成闭合环线，视野变化更丰富。" },
           { id: "wild", name: "溪谷穿越线", kind: "traverse", factor: 1.42, note: "由谷地切上主脊再顺另一侧下行，终点在另一侧垭口，部分路段较野。" }
         ];
