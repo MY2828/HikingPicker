@@ -1,0 +1,111 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HikingPicker.Desktop.App"
+             RequestedThemeVariant="Light">
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- 全局按钮：浅色描边、圆角、绿色 hover -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderBrush" Value="#DCE8E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#2C463C"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#E7F7EF"/>
+            <Setter Property="Foreground" Value="#0F6E56"/>
+            <Setter Property="BorderBrush" Value="#7FCBAE"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#0F6E56"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#0F6E56"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover">
+            <Setter Property="Background" Value="#149070"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#149070"/>
+        </Style>
+        <Style Selector="Button.subtle">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#0F6E56"/>
+        </Style>
+        <Style Selector="Button.subtle:pointerover">
+            <Setter Property="Background" Value="#E9F6F0"/>
+            <Setter Property="Foreground" Value="#0B5A46"/>
+        </Style>
+        <Style Selector="Button.pill">
+            <Setter Property="Background" Value="#F1F7F4"/>
+            <Setter Property="BorderBrush" Value="#DDEAE3"/>
+            <Setter Property="Foreground" Value="#2C463C"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <!-- 自绘标题栏的窗口按钮：圆形 hover，关闭键 hover 变红 -->
+        <Style Selector="Button.winbtn">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#D9F2E7"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.winbtn:pointerover">
+            <Setter Property="Background" Value="#28FFFFFF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.winclose:pointerover">
+            <Setter Property="Background" Value="#E8503F"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.winbtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.winclose:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E8503F"/>
+        </Style>
+
+        <Style Selector="ToggleButton.pill">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#2C463C"/>
+            <Setter Property="BorderBrush" Value="#E1EAE5"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,3"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+        <Style Selector="ToggleButton.pill:pointerover">
+            <Setter Property="Background" Value="#E3F7EE"/>
+            <Setter Property="BorderBrush" Value="#1D9E75"/>
+            <Setter Property="Foreground" Value="#0F6E56"/>
+        </Style>
+        <Style Selector="ToggleButton.pill:checked">
+            <Setter Property="Background" Value="#E1F5EE"/>
+            <Setter Property="Foreground" Value="#0F6E56"/>
+            <Setter Property="BorderBrush" Value="#0F6E56"/>
+        </Style>
+        <Style Selector="ComboBoxItem:pointerover">
+            <Setter Property="Background" Value="#E3F7EE"/>
+            <Setter Property="Foreground" Value="#0F6E56"/>
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Application.Styles>
+</Application>

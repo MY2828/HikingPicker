@@ -1,0 +1,880 @@
+[
+  {
+    "name": "五桂山主峰",
+    "city": "中山",
+    "area": "五桂山",
+    "elevation": 531,
+    "duration": "约 2h",
+    "hours": 2,
+    "level": 3,
+    "tags": [
+      "水库",
+      "花木",
+      "野路"
+    ],
+    "description": "中山最高峰，登山道以水泥路为主，走起来不算累；12 月长江水库水杉转红最值得来。",
+    "navPoint": "五桂山街道办 / 田心公园西北门",
+    "isNew": false
+  },
+  {
+    "name": "岐澳古道",
+    "city": "中山",
+    "area": "五桂山",
+    "elevation": 300,
+    "duration": "4–5h / 11km",
+    "hours": 4.5,
+    "level": 4,
+    "tags": [
+      "人文",
+      "水库",
+      "野路"
+    ],
+    "description": "中山最有山野感的正经徒步线，竹林杉林层叠、山泉溪流相伴，全程不暴晒。",
+    "navPoint": "城桂路万鑫花园东南侧",
+    "isNew": false
+  },
+  {
+    "name": "大尖山",
+    "city": "中山",
+    "area": "东区 / 五桂山",
+    "elevation": 391,
+    "duration": "约 2h",
+    "hours": 2,
+    "level": 2,
+    "tags": [
+      "看城",
+      "夜爬",
+      "人文"
+    ],
+    "description": "石阶规整、路线清晰，登顶俯瞰全中山城区与岐江，是本地人最常走的日常山。",
+    "navPoint": "大尖山公园 / 五桂山马石公路",
+    "isNew": false
+  },
+  {
+    "name": "丫髻山",
+    "city": "中山",
+    "area": "神湾",
+    "elevation": 374,
+    "duration": "约 1.5h",
+    "hours": 1.5,
+    "level": 2,
+    "tags": [
+      "日落",
+      "花木",
+      "人文"
+    ],
+    "description": "山脚是成片菠萝田和网红菠萝隧道，傍晚登顶看落日铺满农田，人少又出片。",
+    "navPoint": "神湾菠萝非遗文化园",
+    "isNew": false
+  },
+  {
+    "name": "狮头山",
+    "city": "中山",
+    "area": "长江水库",
+    "elevation": 305,
+    "duration": "约 1.5h / 4km",
+    "hours": 1.5,
+    "level": 2,
+    "tags": [
+      "水库",
+      "野路"
+    ],
+    "description": "前半石阶后半土路，山顶可俯瞰长江水库的千岛湖景。",
+    "navPoint": "广东天之力新能源科技有限公司",
+    "isNew": false
+  },
+  {
+    "name": "田心森林公园",
+    "city": "中山",
+    "area": "五桂山",
+    "elevation": 150,
+    "duration": "1.5–3h",
+    "hours": 2,
+    "level": 2,
+    "tags": [
+      "亲子",
+      "花木",
+      "水库"
+    ],
+    "description": "依水库而建，主干道约 1.5h、半山腰环线约 3h，春季油桐花、樱花园可看。",
+    "navPoint": "田心森林公园西北门",
+    "isNew": false
+  },
+  {
+    "name": "云梯山森林公园",
+    "city": "中山",
+    "area": "南朗",
+    "elevation": 268,
+    "duration": "约 3h / 8km",
+    "hours": 3,
+    "level": 3,
+    "tags": [
+      "看海",
+      "花木",
+      "人文"
+    ],
+    "description": "1.5 米宽梯式登山径总长 8km，登顶远眺珠江口与港澳一隅，春季有黄花风铃木。",
+    "navPoint": "南朗合里村牌坊侧",
+    "isNew": true
+  },
+  {
+    "name": "犁头尖山",
+    "city": "中山",
+    "area": "翠亨",
+    "elevation": 100,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "看海",
+      "人文",
+      "观星"
+    ],
+    "description": "孙中山故里五大核心景区之一，观景台直望伶仃洋；有路灯，晚上可纳凉观星。",
+    "navPoint": "中山影视城 / 中字广场旁小道",
+    "isNew": true
+  },
+  {
+    "name": "蒂峰山森林公园",
+    "city": "中山",
+    "area": "南朗",
+    "elevation": 174,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "人文"
+    ],
+    "description": "森林覆盖率 88%，泉清石奇、常绿季雨林，人很少的免费镇级公园。",
+    "navPoint": "蒂峰路直入 600 米",
+    "isNew": true
+  },
+  {
+    "name": "金钟山（板芙）",
+    "city": "中山",
+    "area": "板芙",
+    "elevation": 103,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "日落",
+      "人文"
+    ],
+    "description": "三层观江楼看西江晚霞和沙田风光，山顶还有碉堡、防空洞。",
+    "navPoint": "金钟村金钟古井",
+    "isNew": true
+  },
+  {
+    "name": "金钟湖公园",
+    "city": "中山",
+    "area": "东区",
+    "elevation": null,
+    "duration": "2h / 5–8km",
+    "hours": 2,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "花木",
+      "水库"
+    ],
+    "description": "环湖木栈道全程平坦，婴儿车轮椅都能推；水杉湿地、湖心长廊、香山书房很出片。",
+    "navPoint": "中山市新安路金钟湖公园",
+    "isNew": true
+  },
+  {
+    "name": "中国地图环线",
+    "city": "中山",
+    "area": "金钟湖",
+    "elevation": null,
+    "duration": "约 5h / 15km",
+    "hours": 5,
+    "level": 4,
+    "tags": [
+      "野路",
+      "水库"
+    ],
+    "description": "轨迹形似中国地图、相似度八成，累计爬升 672m，户外爱好者打卡线。",
+    "navPoint": "金钟湖大石出发，两步路下载轨迹",
+    "isNew": true
+  },
+  {
+    "name": "古香林公园 / 马踢水",
+    "city": "中山",
+    "area": "东区",
+    "elevation": null,
+    "duration": "1–3.5h",
+    "hours": 2,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "人文",
+      "水库"
+    ],
+    "description": "金钟湖到古香林寺再到马踢水瀑布，缓坡为主可在溪边玩水野餐。",
+    "navPoint": "古香林公园（儿童公园南侧）",
+    "isNew": true
+  },
+  {
+    "name": "罗三妹山",
+    "city": "中山",
+    "area": "三乡",
+    "elevation": null,
+    "duration": "1h 内",
+    "hours": 0.8,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "人文"
+    ],
+    "description": "全程平整环山平路，没有陡坡和险段，最适合老人小孩。",
+    "navPoint": "三乡镇罗三妹山",
+    "isNew": false
+  },
+  {
+    "name": "华佗山森林公园",
+    "city": "中山",
+    "area": "火炬开发区",
+    "elevation": 117,
+    "duration": "1h 内",
+    "hours": 0.8,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "人文"
+    ],
+    "description": "树荫覆盖极高，八角塔、华佗庙、药香园、浮雕墙，盛夏走也清凉。",
+    "navPoint": "火炬开发区环茂路",
+    "isNew": false
+  },
+  {
+    "name": "小琅环森林公园",
+    "city": "中山",
+    "area": "三乡",
+    "elevation": 136,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "人文"
+    ],
+    "description": "百年古树与竹林，还有有孔虫雕塑园和博物馆，登山径平缓。",
+    "navPoint": "小琅环路",
+    "isNew": true
+  },
+  {
+    "name": "浮虚山森林公园",
+    "city": "中山",
+    "area": "阜沙",
+    "elevation": null,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "人文"
+    ],
+    "description": "全省首个定向越野主题公园，浮虚宝鼎、文昌塔、黄鱼街码头。",
+    "navPoint": "阜沙福永路直入公园牌坊",
+    "isNew": true
+  },
+  {
+    "name": "卓旗山森林公园",
+    "city": "中山",
+    "area": "大涌",
+    "elevation": null,
+    "duration": "1–1.5h",
+    "hours": 1.3,
+    "level": 2,
+    "tags": [
+      "看城"
+    ],
+    "description": "居高远眺叠翠群山、良田千顷、交错河网与悠远古村，市级老牌森林公园。",
+    "navPoint": "大涌镇翠华路旁",
+    "isNew": true
+  },
+  {
+    "name": "北台 / 湖洲山",
+    "city": "中山",
+    "area": "南区",
+    "elevation": 328,
+    "duration": "约 2h",
+    "hours": 2,
+    "level": 2,
+    "tags": [
+      "水库",
+      "亲子"
+    ],
+    "description": "与中山詹园融为一体，森林覆盖率 96.8%，2km 登山栈道、断壁倒影湖中。",
+    "navPoint": "北台湖洲山庄 / 中山詹园站",
+    "isNew": true
+  },
+  {
+    "name": "尖峰山（黄圃）",
+    "city": "中山",
+    "area": "黄圃",
+    "elevation": null,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "人文"
+    ],
+    "description": "三十六级古石径、宋代码头、广东规模最大的海蚀遗址，爬完可顺路看。",
+    "navPoint": "黄圃镇金龙西路",
+    "isNew": true
+  },
+  {
+    "name": "三角山森林公园",
+    "city": "中山",
+    "area": "三角",
+    "elevation": null,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "亲子"
+    ],
+    "description": "亭台楼阁加登山步道与运动场地，纯休闲型镇级公园。",
+    "navPoint": "三角镇平安北路与环山路交叉口",
+    "isNew": true
+  },
+  {
+    "name": "蜘洲山森林公园",
+    "city": "中山",
+    "area": "坦洲",
+    "elevation": 71,
+    "duration": "约 40min",
+    "hours": 0.7,
+    "level": 1,
+    "tags": [
+      "看城"
+    ],
+    "description": "两个观景台尽览坦洲大沙田水乡风光，是清单里最矮的一座。",
+    "navPoint": "坦洲镇裕洲村南村街",
+    "isNew": true
+  },
+  {
+    "name": "珊洲森林公园",
+    "city": "中山",
+    "area": "火炬开发区",
+    "elevation": null,
+    "duration": "1–1.5h",
+    "hours": 1.3,
+    "level": 1,
+    "tags": [
+      "人文"
+    ],
+    "description": "1560 亩，环山休闲径串起祖庙、侯王庙、古村落与横门保卫战遗址。",
+    "navPoint": "火炬开发区环茂路",
+    "isNew": true
+  },
+  {
+    "name": "紫马岭公园",
+    "city": "中山",
+    "area": "东区",
+    "elevation": null,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "看城"
+    ],
+    "description": "市区里的小丘绿地，可眺望城市全景，适合遛娃和饭后散步。",
+    "navPoint": "博爱六路紫马岭公园",
+    "isNew": true
+  },
+  {
+    "name": "树木园—大尖山连线",
+    "city": "中山",
+    "area": "东区 / 五桂山",
+    "elevation": 391,
+    "duration": "约 3h / 10km",
+    "hours": 3,
+    "level": 3,
+    "tags": [
+      "水库",
+      "看城"
+    ],
+    "description": "把树木园、金钟水库、大尖山串成一条，沿途有山、有水库、有溪流。",
+    "navPoint": "中山市树木园（南外环路）",
+    "isNew": true
+  },
+  {
+    "name": "福获村—五星营地",
+    "city": "中山",
+    "area": "五桂山",
+    "elevation": null,
+    "duration": "约 3h / 10km",
+    "hours": 3,
+    "level": 3,
+    "tags": [
+      "花木",
+      "水库"
+    ],
+    "description": "水杉林随四季变色，驴友口中的五星级露营地，田园感很强。",
+    "navPoint": "五桂山福获村",
+    "isNew": true
+  },
+  {
+    "name": "长环（长江水库大环）",
+    "city": "中山",
+    "area": "五桂山",
+    "elevation": 531,
+    "duration": "10h+ / 35km",
+    "hours": 11,
+    "level": 4,
+    "tags": [
+      "野路",
+      "水库"
+    ],
+    "description": "连穿 12 座 300m 以上山峰，含五桂山主峰，强度极高的驴友线。",
+    "navPoint": "两步路下载轨迹，结伴早出发",
+    "isNew": true
+  },
+  {
+    "name": "红环（红旗河大环）",
+    "city": "中山",
+    "area": "五桂山",
+    "elevation": 437,
+    "duration": "12h+ / 45km",
+    "hours": 12,
+    "level": 4,
+    "tags": [
+      "野路"
+    ],
+    "description": "18 座 300m 以上山峰，最全面体现五桂山山脉的一条。",
+    "navPoint": "两步路下载轨迹",
+    "isNew": true
+  },
+  {
+    "name": "五桂山野线",
+    "city": "中山",
+    "area": "五桂山",
+    "elevation": 531,
+    "duration": "7.5h / 15km",
+    "hours": 7.5,
+    "level": 4,
+    "tags": [
+      "野路",
+      "水库"
+    ],
+    "description": "原始土路，绿野仙踪感强，沿途俯瞰水库；岔路多，必须有轨迹导航。",
+    "navPoint": "田心公园西北门出发",
+    "isNew": false
+  },
+  {
+    "name": "中珠城际徒步",
+    "city": "中山",
+    "area": "中山—珠海",
+    "elevation": null,
+    "duration": "全天 / 55km",
+    "hours": 14,
+    "level": 4,
+    "tags": [
+      "野路",
+      "看城"
+    ],
+    "description": "中山到珠海 55km 城际穿越，纯耐力挑战，通常组队完成。",
+    "navPoint": "组队活动线路，需专门组织",
+    "isNew": true
+  },
+  {
+    "name": "黄杨山",
+    "city": "珠海",
+    "area": "斗门",
+    "elevation": 580,
+    "duration": "2.5–7h",
+    "hours": 4,
+    "level": 4,
+    "tags": [
+      "水库",
+      "人文",
+      "野路"
+    ],
+    "description": "珠海第一峰。西湾村线 2.5h 最友好，金台寺线 4–5h，大赤坎线 5–6h，山脚金台寺可祈福。",
+    "navPoint": "黄杨山森林公园 / 西湾村，公交 407、410、411、510、K4 到西坑",
+    "isNew": false
+  },
+  {
+    "name": "凤凰山",
+    "city": "珠海",
+    "area": "香洲",
+    "elevation": 437,
+    "duration": "4–6h",
+    "hours": 5,
+    "level": 4,
+    "tags": [
+      "野路",
+      "溯溪",
+      "看城"
+    ],
+    "description": "城区最高峰，美丽湾到普陀寺 10.85km 穿越，古道、水库、溯溪、山顶一次打包。",
+    "navPoint": "普陀寺，公交 70、B10、B9",
+    "isNew": false
+  },
+  {
+    "name": "脑背山（风车山）",
+    "city": "珠海",
+    "area": "横琴",
+    "elevation": 457,
+    "duration": "约 7h",
+    "hours": 7,
+    "level": 4,
+    "tags": [
+      "看海",
+      "看澳门",
+      "野路"
+    ],
+    "description": "横琴最高峰，风车、蝴蝶谷、望天台水库、三叠泉；部分路段很晒，建议早上去。",
+    "navPoint": "横琴巴士总站—望天台水库",
+    "isNew": true
+  },
+  {
+    "name": "锅盖栋",
+    "city": "珠海",
+    "area": "斗门",
+    "elevation": null,
+    "duration": "6–8h",
+    "hours": 7,
+    "level": 4,
+    "tags": [
+      "溯溪",
+      "野路",
+      "水库"
+    ],
+    "description": "珠海第二峰，一山两溪，飞瀑、石潭、小谷、竹林，强度与湿身指数都高。",
+    "navPoint": "龙坛溪—石井—桃之小谷—锅盖顶—乾务溪",
+    "isNew": true
+  },
+  {
+    "name": "板樟山",
+    "city": "珠海",
+    "area": "香洲",
+    "elevation": 274,
+    "duration": "1–1.5h",
+    "hours": 1.2,
+    "level": 1,
+    "tags": [
+      "看城",
+      "看澳门",
+      "夜爬",
+      "亲子"
+    ],
+    "description": "1999 级台阶有路灯，回归亭俯瞰珠澳双城与港珠澳大桥，可晨练可夜爬。",
+    "navPoint": "金钟花园登山口 / 公交隧道南站",
+    "isNew": false
+  },
+  {
+    "name": "石景山（景山公园）",
+    "city": "珠海",
+    "area": "吉大",
+    "elevation": null,
+    "duration": "1.5–2h",
+    "hours": 1.8,
+    "level": 1,
+    "tags": [
+      "看海",
+      "亲子",
+      "缆车"
+    ],
+    "description": "正对香炉湾与日月贝，海岸线视野最好；也可以索道上山、滑道下山。",
+    "navPoint": "景山道吉柠路入口 / 海滨北路 1 号",
+    "isNew": false
+  },
+  {
+    "name": "景山道",
+    "city": "珠海",
+    "area": "香洲",
+    "elevation": null,
+    "duration": "2–3h / 8.4km",
+    "hours": 2.5,
+    "level": 2,
+    "tags": [
+      "看海",
+      "亲子",
+      "看城"
+    ],
+    "description": "西起圆明新园东至城市阳台，串起板樟山、白莲洞、吉大水库、景山公园；主线 8.4km，60% 架空栈道，全线无障碍。",
+    "navPoint": "圆明新园 / 城市阳台任一入口",
+    "isNew": true
+  },
+  {
+    "name": "将军山",
+    "city": "珠海",
+    "area": "拱北—吉大",
+    "elevation": null,
+    "duration": "1–1.5h",
+    "hours": 1.2,
+    "level": 1,
+    "tags": [
+      "看海",
+      "看城"
+    ],
+    "description": "7.5km 登山步道、6 座观景亭，面朝拱北湾，城区里的绿色氧吧，无任何经营性收费。",
+    "navPoint": "将军山公园（迎宾南路入口）/ 竹苑巴士站",
+    "isNew": true
+  },
+  {
+    "name": "白莲洞公园",
+    "city": "珠海",
+    "area": "吉大",
+    "elevation": null,
+    "duration": "1–1.5h",
+    "hours": 1.2,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "人文",
+      "水库"
+    ],
+    "description": "湖景古桥、白莲飞瀑、天然溶洞、摩崖石刻，还有一条 1999 级登山石阶可登顶。",
+    "navPoint": "九洲大道中北侧，公交白莲洞公园站",
+    "isNew": true
+  },
+  {
+    "name": "尖峰山（斗门）",
+    "city": "珠海",
+    "area": "斗门",
+    "elevation": null,
+    "duration": "30–40min",
+    "hours": 0.7,
+    "level": 1,
+    "tags": [
+      "亲子"
+    ],
+    "description": "西区市民的城市后花园，台阶修得好，正门进沿台阶直上即可。",
+    "navPoint": "尖峰山公园正门",
+    "isNew": false
+  },
+  {
+    "name": "小横琴山",
+    "city": "珠海",
+    "area": "横琴",
+    "elevation": null,
+    "duration": "1–1.5h",
+    "hours": 1.2,
+    "level": 1,
+    "tags": [
+      "看澳门",
+      "看海"
+    ],
+    "description": "东线 1h 经观澳台、雄狮石；西线 1.5h 经听涛驿、红树林、抱琴台。",
+    "navPoint": "保利国际广场（东线）/ 顺德公社（西线）",
+    "isNew": false
+  },
+  {
+    "name": "加林山 / 白面将军山",
+    "city": "珠海",
+    "area": "湾仔—南屏",
+    "elevation": null,
+    "duration": "约 4.5h",
+    "hours": 4.5,
+    "level": 3,
+    "tags": [
+      "野路",
+      "看澳门"
+    ],
+    "description": "湾仔中学上山，翻白面将军山到南屏观音庙，春天山谷里蝴蝶成群。",
+    "navPoint": "湾仔中学",
+    "isNew": false
+  },
+  {
+    "name": "黑白将军山连穿",
+    "city": "珠海",
+    "area": "湾仔—南屏",
+    "elevation": null,
+    "duration": "6.5–7h",
+    "hours": 6.5,
+    "level": 4,
+    "tags": [
+      "野路"
+    ],
+    "description": "加林山、白面将军、黑面将军三山穿越，灌木丛林路段明显，需开路人轨迹。",
+    "navPoint": "湾仔中学出发，结伴带轨迹",
+    "isNew": true
+  },
+  {
+    "name": "大南山（凤凰山绕行）",
+    "city": "珠海",
+    "area": "唐家",
+    "elevation": null,
+    "duration": "4–5h",
+    "hours": 4.5,
+    "level": 4,
+    "tags": [
+      "野路",
+      "溯溪",
+      "水库"
+    ],
+    "description": "银坑溯溪上凤凰顶，下糖抱石、绕水库、过大南山到中大，凤凰山强度最大的一条。",
+    "navPoint": "银坑 / 中山大学珠海校区",
+    "isNew": true
+  },
+  {
+    "name": "茅田山森林公园",
+    "city": "珠海",
+    "area": "金湾三灶",
+    "elevation": null,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "亲子"
+    ],
+    "description": "三灶镇上的小山，人少清静，适合西区日常散步。",
+    "navPoint": "金湾区三灶镇茅田村",
+    "isNew": true
+  },
+  {
+    "name": "金山公园",
+    "city": "珠海",
+    "area": "金湾三灶",
+    "elevation": null,
+    "duration": "约 40min",
+    "hours": 0.7,
+    "level": 1,
+    "tags": [
+      "亲子"
+    ],
+    "description": "金湾城区小公园，坡缓路短，傍晚顺脚就能走完。",
+    "navPoint": "金铭东路（广东科学技术职业学院南侧）",
+    "isNew": true
+  },
+  {
+    "name": "竹仙洞",
+    "city": "珠海",
+    "area": "香洲",
+    "elevation": null,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "水库",
+      "人文"
+    ],
+    "description": "竹仙洞水库边的老牌景致，摩崖石刻与山涧，顺路可逛。",
+    "navPoint": "香洲区竹仙路 28 号",
+    "isNew": true
+  },
+  {
+    "name": "圆明新园后山",
+    "city": "珠海",
+    "area": "香洲",
+    "elevation": null,
+    "duration": "约 1h",
+    "hours": 1,
+    "level": 1,
+    "tags": [
+      "亲子",
+      "缆车"
+    ],
+    "description": "可坐缆车上山，也是板樟山另一侧的常用登山口。",
+    "navPoint": "兰埔路 164 号",
+    "isNew": true
+  },
+  {
+    "name": "板樟山—石景山夜行",
+    "city": "珠海",
+    "area": "香洲",
+    "elevation": 274,
+    "duration": "2.5–3h",
+    "hours": 2.8,
+    "level": 2,
+    "tags": [
+      "夜爬",
+      "看城",
+      "看海"
+    ],
+    "description": "板樟山经和尚顶、吉大水库到石景山，闹市里看灯火的经典夜行线。",
+    "navPoint": "金钟花园登山口起步",
+    "isNew": true
+  },
+  {
+    "name": "黄杨山金台寺溯溪穿越",
+    "city": "珠海",
+    "area": "斗门",
+    "elevation": 580,
+    "duration": "6.5–7h",
+    "hours": 6.8,
+    "level": 4,
+    "tags": [
+      "溯溪",
+      "人文",
+      "水库"
+    ],
+    "description": "金台寺溯溪上黄杨次峰、主峰，下大赤坎，登顶三大出海口尽收眼底。",
+    "navPoint": "金台寺入口，雨天勿行",
+    "isNew": true
+  },
+  {
+    "name": "外伶仃岛 · 伶仃峰",
+    "city": "珠海",
+    "area": "万山群岛",
+    "elevation": 312,
+    "duration": "2–3h",
+    "hours": 2.5,
+    "level": 2,
+    "tags": [
+      "看海",
+      "海岛",
+      "日落"
+    ],
+    "description": "登顶俯瞰全岛山海，晴天可远眺香港；玉带环腰、观澜小径等环岛步道约 3.5km。",
+    "navPoint": "香洲港乘船至外伶仃岛",
+    "isNew": true
+  },
+  {
+    "name": "东澳岛 · 蜜月阁",
+    "city": "珠海",
+    "area": "万山群岛",
+    "elevation": null,
+    "duration": "1.5–2h",
+    "hours": 1.8,
+    "level": 1,
+    "tags": [
+      "看海",
+      "海岛",
+      "亲子"
+    ],
+    "description": "国内首条离岛滨海栈道加悬空玻璃观景台，森林栈道悬于山腰可直登蜜月阁。",
+    "navPoint": "香洲港 / 横琴码头乘船至东澳岛",
+    "isNew": true
+  },
+  {
+    "name": "桂山岛 · 北山观景台",
+    "city": "珠海",
+    "area": "万山群岛",
+    "elevation": null,
+    "duration": "1–2h",
+    "hours": 1.5,
+    "level": 1,
+    "tags": [
+      "看海",
+      "海岛",
+      "人文"
+    ],
+    "description": "6.88km 环岛步道串起灯塔、文天祥广场与万山海战遗址，北山顶是全岛最佳机位。",
+    "navPoint": "香洲港 / 九洲港乘船至桂山岛",
+    "isNew": true
+  },
+  {
+    "name": "淇澳岛",
+    "city": "珠海",
+    "area": "唐家湾",
+    "elevation": null,
+    "duration": "1–2h",
+    "hours": 1.5,
+    "level": 1,
+    "tags": [
+      "看海",
+      "亲子",
+      "人文"
+    ],
+    "description": "红树林湿地、白石街古村与抗英遗址，路平缓且不用坐船，开车过桥就到。",
+    "navPoint": "淇澳岛（经淇澳大桥）",
+    "isNew": true
+  }
+]

@@ -1,0 +1,520 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:HikingPicker.Desktop.Controls"
+        xmlns:views="clr-namespace:HikingPicker.Desktop.Views"
+        x:Class="HikingPicker.Desktop.Views.MainWindow"
+        Width="1440" Height="960" MinWidth="1160" MinHeight="740"
+        WindowStartupLocation="CenterScreen"
+        Title="峦途 · 全国登山路线选择器"
+        SystemDecorations="None"
+        CanResize="True"
+        Background="#F4F8F6"
+        FontFamily="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+
+
+    <Grid>
+        <!-- 窗体主体：圆角 + 阴影 -->
+        <Border x:Name="Shell" Margin="0" Background="#F4F8F6"
+                BorderBrush="#CBDCD2" BorderThickness="1" ClipToBounds="True">
+            <Grid RowDefinitions="60,*">
+
+                <!-- ===== 自绘标题栏 ===== -->
+                <Border Grid.Row="0" x:Name="TitleBar" PointerPressed="TitleBar_PointerPressed">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Color="#0A4034" Offset="0"/>
+                            <GradientStop Color="#0E6C55" Offset="0.58"/>
+                            <GradientStop Color="#199A74" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,0,10,0">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="34" Height="34" CornerRadius="10" Background="#26FFFFFF">
+                                <TextBlock Text="▲" FontSize="17" Foreground="#FFE0A6"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="峦 途" FontSize="19" FontWeight="Bold" Foreground="White"
+                                       VerticalAlignment="Center" LetterSpacing="2"/>
+                            <Border Width="1" Height="18" Background="#4DBBA0" Margin="6,0,4,0"/>
+                            <TextBlock Text="全国登山路线选择器" FontSize="12" Foreground="#B8E7D5"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border Background="#16FFFFFF" CornerRadius="12" Padding="12,5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="线路" FontSize="11" Foreground="#CFF1E2"/>
+                                    <TextBlock Text="{Binding TotalCount}" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                    <TextBlock Text="条" FontSize="11" Foreground="#CFF1E2"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#16FFFFFF" CornerRadius="12" Padding="12,5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="可选路线" FontSize="11" Foreground="#CFF1E2"/>
+                                    <TextBlock Text="{Binding RouteTotalCount}" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                    <TextBlock Text="条" FontSize="11" Foreground="#CFF1E2"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#16FFFFFF" CornerRadius="12" Padding="12,5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="风景路线" FontSize="11" Foreground="#CFF1E2"/>
+                                    <TextBlock Text="{Binding ScenicCount}" FontSize="11" FontWeight="Bold" Foreground="#FFE0A3"/>
+                                    <TextBlock Text="条" FontSize="11" Foreground="#CFF1E2"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#16FFFFFF" CornerRadius="12" Padding="12,5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="覆盖" FontSize="11" Foreground="#CFF1E2"/>
+                                    <TextBlock Text="{Binding ProvinceCount}" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                    <TextBlock Text="省" FontSize="11" Foreground="#CFF1E2"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button Classes="subtle" Command="{Binding ToggleUserMenuCommand}"
+                                    Height="34" Padding="6,3" Background="#1AFFFFFF" BorderThickness="0"
+                                    Foreground="White" CornerRadius="17">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Border Width="24" Height="24" CornerRadius="12" Background="#FFD08A">
+                                        <TextBlock Text="{Binding UserInitial}" FontSize="12" FontWeight="Bold"
+                                                   Foreground="#0A4034" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding UserDisplayName}" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock Text="▾" FontSize="10" VerticalAlignment="Center" Foreground="#B8E7D5"/>
+                                </StackPanel>
+                            </Button>
+                            <Border Width="1" Height="20" Background="#3AA588" Margin="6,0"/>
+                            <Button Classes="winbtn" Content="─" Click="Minimize_Click" ToolTip.Tip="最小化"/>
+                            <Button Classes="winbtn" x:Name="MaxButton" Content="□" Click="Maximize_Click" ToolTip.Tip="最大化 / 还原"/>
+                            <Button Classes="winbtn winclose" x:Name="CloseButton" Content="✕" Click="Close_Click" ToolTip.Tip="关闭"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ===== 内容 ===== -->
+                <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="20,14,20,12">
+
+                    <StackPanel Grid.Row="0" Spacing="9">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="挑一座山，选一条线，出发。" FontSize="21" FontWeight="SemiBold" Foreground="#1B332A"/>
+                                <TextBlock FontSize="11" Foreground="#778A80" TextWrapping="Wrap"
+                                           Text="离线精选库 + 在线开放步道自动切换 · 含 12 条国家森林步道官方名录 · 海拔与耗时为公开资料参考值，出发前请核实开放与管制信息"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#EEE7FB" BorderBrush="#D9CFF6" BorderThickness="1"
+                                    CornerRadius="9" Padding="12,7" VerticalAlignment="Center">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="刷新在线" Command="{Binding RefreshOnlineCommand}"
+                                            FontSize="11" Padding="10,3"/>
+                                    <TextBlock Text="{Binding OnlineStatusText}" FontSize="11" Foreground="#4B3B8F"
+                                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0" MaxWidth="430"/>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="White" BorderBrush="#E3ECE7" BorderThickness="1" CornerRadius="12" Padding="16,12"
+                                BoxShadow="0 3 12 0 #0C1F4A12">
+                            <StackPanel Spacing="9">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBlock Text="省份" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding ProvinceOptions}" SelectedItem="{Binding SelectedProvince}"
+                                              Width="118" FontSize="12"/>
+                                    <TextBlock Text="城市" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding CityOptions}" SelectedItem="{Binding SelectedCity}"
+                                              Width="128" FontSize="12"/>
+                                    <TextBlock Text="{Binding CityHintText}" VerticalAlignment="Center"
+                                               Foreground="#0F6E56" FontSize="11" MinWidth="112"/>
+                                    <TextBlock Text="强度" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding LevelOptions}" SelectedItem="{Binding SelectedLevel}" Width="158" FontSize="12"/>
+                                    <TextBlock Text="排序" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="178" FontSize="12"/>
+                                    <TextBlock Text="搜索" Width="34" VerticalAlignment="Center" Foreground="#63776C" FontSize="12"/>
+                                    <TextBox Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Width="190"
+                                             Watermark="山名 / 省份 / 看点" FontSize="12"/>
+                                </StackPanel>
+
+                                <DockPanel>
+                                    <TextBlock Text="看点" Width="34" Margin="0,5,10,0" VerticalAlignment="Top"
+                                               DockPanel.Dock="Left" Foreground="#63776C" FontSize="12"/>
+                                    <ScrollViewer Height="60" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl ItemsSource="{Binding TagOptions}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <ToggleButton Classes="pill" Content="{Binding Name}"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right" Spacing="6">
+                                <Button Classes="primary" Content="随机挑一个" Command="{Binding LuckyCommand}" FontSize="11" Padding="12,4"/>
+                                <Button Content="重置" Command="{Binding ResetCommand}" FontSize="11" Padding="10,4"/>
+                                <Button Content="导入 GPX / CSV" Command="{Binding ImportCommand}" FontSize="11" Padding="10,4"/>
+                                <Button Content="导出候选" Command="{Binding ExportCommand}" CommandParameter="star" FontSize="11" Padding="10,4"/>
+                                <Button Content="导出全部" Command="{Binding ExportCommand}" CommandParameter="all" FontSize="11" Padding="10,4"/>
+                                <Button Content="{Binding StarButtonText}" Command="{Binding ShowCandidatesCommand}" FontSize="11" Padding="10,4"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" Foreground="#63776C"
+                                       FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                        </DockPanel>
+                    </StackPanel>
+
+                    <!-- 主工作区 -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <TabControl Grid.Column="0" SelectedIndex="{Binding MainTabIndex, Mode=TwoWay}" Padding="0">
+                            <TabItem Header="线路卡片">
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Margin="0,10,12,0">
+                                        <TextBlock Text="没有符合条件的线路，试试少选几个标签，或点「重置」。"
+                                                   IsVisible="{Binding HasNoResult}" FontSize="13" Foreground="#778A80"
+                                                   Margin="0,30,0,0" TextWrapping="Wrap"/>
+                                        <ItemsControl ItemsSource="{Binding Results}" IsVisible="{Binding HasResults}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <!-- 一行固定三张卡片（WrapPanel 在 1440 宽下只排得下两张，视觉偏空） -->
+                                                    <UniformGrid Columns="3"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <views:HikeCardControl/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <!-- 全库 455 条，卡片按页渲染，避免输入筛选时重建上千个控件 -->
+                                        <Border IsVisible="{Binding HasResults}" Margin="0,14,0,22"
+                                                Background="#F1F8F4" BorderBrush="#DCEAE2" BorderThickness="1"
+                                                CornerRadius="10" Padding="10,8" HorizontalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                                <Button Content="‹ 上一页" Command="{Binding PrevPageCommand}"
+                                                        IsEnabled="{Binding CanPrevPage}" FontSize="12" Padding="14,5"/>
+                                                <TextBlock Text="{Binding PageText}" FontSize="12" Foreground="#3C5B4E"
+                                                           VerticalAlignment="Center"/>
+                                                <Button Content="下一页 ›" Command="{Binding NextPageCommand}"
+                                                        IsEnabled="{Binding CanNextPage}" FontSize="12" Padding="14,5"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+
+                            <TabItem Header="登山路线地图（离线）">
+                                <Grid RowDefinitions="Auto,*" Margin="0,10,12,0">
+                                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                                            <Button Classes="primary" Content="适应路线" Click="MapFitRoute_Click" FontSize="11" Padding="10,4"/>
+                                            <Button Content="全库点位" Click="MapFit_Click" FontSize="11" Padding="10,4"/>
+                                            <Button Content="放大 +" Click="MapZoomIn_Click" FontSize="11" Padding="10,4"/>
+                                            <Button Content="缩小 −" Click="MapZoomOut_Click" FontSize="11" Padding="10,4"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding MapSummaryText}" FontSize="11" Foreground="#0F6E56"
+                                                   VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                    </DockPanel>
+                                    <Border Grid.Row="1" Background="White" BorderBrush="#E3ECE7"
+                                            BorderThickness="1" CornerRadius="12" Padding="1"
+                                            BoxShadow="0 3 12 0 #0C1F4A12">
+                                        <controls:MapViewControl x:Name="MapView"
+                                                                 Spots="{Binding MapSpots}"
+                                                                 SelectedSpot="{Binding SelectedSpot}"
+                                                                 Route="{Binding SelectedRoute}"/>
+                                    </Border>
+                                </Grid>
+                            </TabItem>
+                        </TabControl>
+
+                        <!-- 右侧面板 -->
+                        <Border Grid.Column="1" Width="352" Background="White" BorderBrush="#E3ECE7"
+                                BorderThickness="1" CornerRadius="12" Margin="12,0,0,0"
+                                BoxShadow="0 3 12 0 #0C1F4A12">
+                            <TabControl SelectedIndex="{Binding SideTabIndex, Mode=TwoWay}" Padding="0">
+                                <TabItem Header="线路详情">
+                                    <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto">
+                                        <StackPanel Margin="16,14,16,16" Spacing="10">
+                                            <TextBlock Text="{Binding DetailTitle}" FontSize="17" FontWeight="SemiBold"
+                                                       Foreground="#1B332A" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding DetailSubtitle}" FontSize="12"
+                                                       Foreground="#778A80" TextWrapping="Wrap"/>
+
+                                            <Border Background="#E7F6EF" CornerRadius="9" Padding="10,8"
+                                                    IsVisible="{Binding HasSelection}">
+                                                <TextBlock Text="{Binding DetailMeta}" FontSize="12"
+                                                           Foreground="#0B664E" TextWrapping="Wrap"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding DetailTags}" FontSize="12"
+                                                       Foreground="#0F6E56" TextWrapping="Wrap"/>
+
+                                            <!-- 新增：登山路线选择 -->
+                                            <Border Background="#F7FAF8" BorderBrush="#E3ECE7" BorderThickness="1"
+                                                    CornerRadius="10" Padding="10" IsVisible="{Binding HasRoutes}">
+                                                <StackPanel Spacing="8">
+                                                    <DockPanel>
+                                                        <Border DockPanel.Dock="Right" Background="#FFF0E2" CornerRadius="5" Padding="6,2">
+                                                            <TextBlock Text="{Binding RouteBadgeText}" FontSize="10" Foreground="#B25A16"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding RoutePanelTitle}" FontSize="13"
+                                                                   FontWeight="SemiBold" Foreground="#1B332A"/>
+                                                    </DockPanel>
+
+                                                    <ItemsControl ItemsSource="{Binding RouteOptions}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Button Command="{Binding SelectCommand}"
+                                                                        Background="{Binding Background}"
+                                                                        BorderBrush="{Binding BorderBrush}"
+                                                                        BorderThickness="{Binding BorderThickness}"
+                                                                        CornerRadius="8" Padding="10,7" Margin="0,0,0,6"
+                                                                        HorizontalAlignment="Stretch"
+                                                                        HorizontalContentAlignment="Stretch">
+                                                                    <StackPanel Spacing="3">
+                                                                        <Grid ColumnDefinitions="*,Auto">
+                                                                            <TextBlock Grid.Column="0" Text="{Binding Name}"
+                                                                                       FontSize="12" FontWeight="SemiBold" Foreground="#1B332A"/>
+                                                                            <Border Grid.Column="1" Background="{Binding BadgeBrush}"
+                                                                                    CornerRadius="4" Padding="5,1">
+                                                                                <TextBlock Text="{Binding Badge}" FontSize="10"
+                                                                                           Foreground="{Binding BadgeTextBrush}"/>
+                                                                            </Border>
+                                                                        </Grid>
+                                                                        <TextBlock Text="{Binding Meta}" FontSize="10.5"
+                                                                                   Foreground="#0F6E56" TextWrapping="Wrap"/>
+                                                                        <TextBlock Text="{Binding Note}" FontSize="10.5"
+                                                                                   Foreground="#778A80" TextWrapping="Wrap" MaxLines="2"/>
+                                                                    </StackPanel>
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+
+                                                    <TextBlock Text="{Binding RouteMetaText}" FontSize="11"
+                                                               Foreground="#0B664E" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding RouteWaypointText}" FontSize="10.5"
+                                                               Foreground="#3D554A" TextWrapping="Wrap" LineHeight="17"/>
+                                                    <Border Background="#FFF7E8" CornerRadius="7" Padding="9,7"
+                                                            IsVisible="{Binding HasRoute}">
+                                                        <TextBlock Text="{Binding RouteNoticeText}" FontSize="10.5"
+                                                                   Foreground="#8A5714" TextWrapping="Wrap"/>
+                                                    </Border>
+                                                    <Button Classes="primary" Content="在地图查看这条路线"
+                                                            Command="{Binding ViewRouteOnMapCommand}" FontSize="11"
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                            IsEnabled="{Binding HasRoute}"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <StackPanel Spacing="4" IsVisible="{Binding HasSelection}">
+                                                <TextBlock Text="景点特色" FontSize="12" FontWeight="SemiBold" Foreground="#1B332A"/>
+                                                <TextBlock Text="{Binding DetailDescription}" FontSize="12"
+                                                           Foreground="#3D4A45" TextWrapping="Wrap" LineHeight="19"/>
+                                            </StackPanel>
+
+                                            <TextBlock Text="{Binding DetailNav}" FontSize="12" Foreground="#3D4A45" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding DetailRoute}" FontSize="12" Foreground="#3D4A45" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding DetailSource}" FontSize="11" Foreground="#778A80" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding DetailCoordinate}" FontSize="11" Foreground="#93A49A" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding DetailTrack}" FontSize="11" Foreground="#0F6E56" TextWrapping="Wrap"/>
+
+                                            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSelection}">
+                                                <Button Content="{Binding SelectedStarGlyph}"
+                                                        Command="{Binding ToggleSelectedStarCommand}" FontSize="11" Padding="8,3"/>
+                                                <Button Content="在地图定位" Command="{Binding ViewOnMapCommand}"
+                                                        CommandParameter="{Binding SelectedSpot}" FontSize="11" Padding="8,3"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSelection}">
+                                                <Button Content="放大地图" Command="{Binding OpenLargeMapCommand}" FontSize="11" Padding="8,3"/>
+                                                <Button Content="导出 GPX" Command="{Binding ExportSelectedGpxCommand}"
+                                                        IsEnabled="{Binding CanExportGpx}" FontSize="11" Padding="8,3"/>
+                                            </StackPanel>
+
+                                            <TextBlock Text="提示：鼠标划过卡片会亮色高亮，单击即可展开详情与可选登山路线；地图上的路标与折线可缩放、拖动查看。"
+                                                       FontSize="10.5" Foreground="#93A49A" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </TabItem>
+
+                                <TabItem Header="候选清单">
+                                    <Grid RowDefinitions="Auto,*,Auto">
+                                        <DockPanel Grid.Row="0" Margin="16,14,16,10">
+                                            <Button DockPanel.Dock="Right" Content="看详情" Command="{Binding ShowDetailCommand}" FontSize="12"/>
+                                            <TextBlock Text="我的候选清单" FontSize="15" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" Foreground="#1B332A"/>
+                                        </DockPanel>
+                                        <ScrollViewer Grid.Row="1">
+                                            <StackPanel Margin="16,0,16,10">
+                                                <TextBlock Text="还没选。点卡片右下角的星标，把想去的加进来。"
+                                                           IsVisible="{Binding HasNoStars}" TextWrapping="Wrap"
+                                                           Foreground="#778A80" FontSize="12" Margin="0,12,0,0"/>
+                                                <ItemsControl ItemsSource="{Binding Candidates}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border BorderBrush="#E8EFEA" BorderThickness="0,0,0,1" Padding="0,8">
+                                                                <StackPanel Spacing="3">
+                                                                    <DockPanel>
+                                                                        <Button DockPanel.Dock="Right" Content="×"
+                                                                                Command="{Binding RemoveCommand}" Width="26" Height="24"
+                                                                                FontSize="13" Padding="0" HorizontalContentAlignment="Center"/>
+                                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                                                                                   VerticalAlignment="Center" Foreground="#1B332A"/>
+                                                                    </DockPanel>
+                                                                    <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="#778A80" TextWrapping="Wrap"/>
+                                                                    <TextBlock Text="{Binding NavText}" FontSize="10" Foreground="#93A49A" TextWrapping="Wrap"/>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="16,10,16,16">
+                                            <Button Content="复制清单" Command="{Binding CopyCommand}" FontSize="12"/>
+                                            <Button Content="导出 CSV" Command="{Binding ExportCommand}" CommandParameter="star" FontSize="12"/>
+                                            <Button Content="清空" Command="{Binding ClearStarsCommand}" FontSize="12"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </TabItem>
+
+                                <!-- 新增：我的记录 -->
+                                <TabItem Header="我的记录">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <StackPanel Margin="16,14,16,16" Spacing="12">
+                                            <Border CornerRadius="12" Padding="14,12">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                                        <GradientStop Color="#0D5C47" Offset="0"/>
+                                                        <GradientStop Color="#1B9B75" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="20"
+                                                            Background="#FFD08A" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding UserInitial}" FontSize="17" FontWeight="Bold"
+                                                                   Foreground="#0A4034" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <StackPanel Spacing="2">
+                                                        <TextBlock Text="{Binding UserDisplayName}" FontSize="15" FontWeight="SemiBold" Foreground="White"/>
+                                                        <TextBlock Text="{Binding UserBadgeText}" FontSize="11" Foreground="#BCE9D7"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+
+                                            <Border Background="#F2F8F5" CornerRadius="10" Padding="12,10">
+                                                <StackPanel Spacing="7">
+                                                    <TextBlock Text="上次的筛选条件" FontSize="12" FontWeight="SemiBold" Foreground="#1B332A"/>
+                                                    <TextBlock Text="{Binding PreferenceSummaryText}" FontSize="11.5"
+                                                               Foreground="#3D554A" TextWrapping="Wrap"/>
+                                                    <Button Classes="primary" Content="恢复上次的筛选与选择"
+                                                            Command="{Binding RestorePreferenceCommand}" FontSize="11"
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Grid ColumnDefinitions="*,*,*">
+                                                <Border Grid.Column="0" Background="#E7F6EF" CornerRadius="9" Padding="10,8" Margin="0,0,5,0">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding StarCount}" FontSize="18" FontWeight="Bold" Foreground="#0B664E"/>
+                                                        <TextBlock Text="候选清单" FontSize="10" Foreground="#4C7A67"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="1" Background="#EEF1FD" CornerRadius="9" Padding="10,8" Margin="3,0">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding RecentCount}" FontSize="18" FontWeight="Bold" Foreground="#3C4A9A"/>
+                                                        <TextBlock Text="最近查看" FontSize="10" Foreground="#656FB0"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="2" Background="#FFF3E6" CornerRadius="9" Padding="10,8" Margin="5,0,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding SavedRouteChoiceCount}" FontSize="18" FontWeight="Bold" Foreground="#9A5A18"/>
+                                                        <TextBlock Text="选过的路线" FontSize="10" Foreground="#A87640"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="最近查看（点一下即可再次选择）" FontSize="12" FontWeight="SemiBold" Foreground="#1B332A"/>
+                                                <TextBlock Text="还没有查看记录，点一张卡片就会记下来。"
+                                                           FontSize="11" Foreground="#93A49A" TextWrapping="Wrap"
+                                                           IsVisible="{Binding HasNoRecentItems}"/>
+                                                <ItemsControl ItemsSource="{Binding RecentItems}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Command="{Binding OpenCommand}" HorizontalAlignment="Stretch"
+                                                                    HorizontalContentAlignment="Stretch" Margin="0,0,0,6" Padding="10,7">
+                                                                <StackPanel Spacing="2">
+                                                                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#1B332A"/>
+                                                                    <TextBlock Text="{Binding Detail}" FontSize="10.5" Foreground="#778A80" TextWrapping="Wrap"/>
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+
+                                            <TextBlock Text="所有记录只保存在这台电脑的本地文件中，不会上传。登录不同账户即可各自保留独立的候选与路线选择。"
+                                                       FontSize="10.5" Foreground="#93A49A" TextWrapping="Wrap" LineHeight="17"/>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </TabItem>
+                            </TabControl>
+                        </Border>
+                    </Grid>
+
+                    <Border Grid.Row="2" Background="White" BorderBrush="#E8EFEA" BorderThickness="1"
+                            CornerRadius="9" Padding="12,7" Margin="0,8,0,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="自绘轨迹示意 · 不含底图与行政边界 · 离线可用"
+                                       FontSize="10.5" Foreground="#93A49A" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="#3D554A"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 右下角自定义缩放把手（无系统边框时保留可调整大小） -->
+        <Border x:Name="ResizeGrip" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,12,12" Background="Transparent" Cursor="BottomRightCorner"
+                PointerPressed="Resize_PointerPressed" IsVisible="{Binding IsShellInteractive}">
+            <Path Data="M 4,16 L 16,4 M 9,16 L 16,9 M 14,16 L 16,14"
+                  Stroke="#8FB4A4" StrokeThickness="1.6"/>
+        </Border>
+
+        <!-- 用户菜单浮层 -->
+        <Border Background="White" BorderBrush="#DDEAE3" BorderThickness="1" CornerRadius="12"
+                Width="212" Padding="8" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,56,22,0" BoxShadow="0 12 32 2 #30102020"
+                IsVisible="{Binding IsUserMenuOpen}">
+            <StackPanel Spacing="2">
+                <TextBlock Text="{Binding UserDisplayName}" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#1B332A" Margin="8,6,8,4"/>
+                <TextBlock Text="{Binding UserBadgeText}" FontSize="10" Foreground="#93A49A" Margin="8,0,8,8"/>
+                <Border Height="1" Background="#EDF2EF" Margin="4,0,4,6"/>
+                <Button Classes="subtle" Content="我的记录 / 恢复上次" Command="{Binding ShowMyRecordsCommand}"
+                        FontSize="12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6"/>
+                <Button Classes="subtle" Content="保存当前状态" Command="{Binding SavePreferenceCommand}"
+                        FontSize="12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6"/>
+                <Button Classes="subtle" Content="切换账户" Command="{Binding SwitchUserCommand}"
+                        FontSize="12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6"/>
+                <Button Classes="subtle" Content="退出登录" Command="{Binding LogoutCommand}"
+                        FontSize="12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,6"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 登录覆盖层 -->
+        <Border ClipToBounds="True" Margin="0" x:Name="LoginShell"
+                IsVisible="{Binding IsLoginVisible}">
+            <views:LoginOverlay DataContext="{Binding Login}"/>
+        </Border>
+    </Grid>
+</Window>

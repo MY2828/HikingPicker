@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>HikingPicker.Desktop</RootNamespace>
+    <AssemblyName>HikingPicker.Desktop</AssemblyName>
+    <EnableDefaultAvaloniaItems>true</EnableDefaultAvaloniaItems>
+    <!-- exe 文件图标 + 窗口图标（窗口图标由 MainWindow 从 Assets 目录加载） -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HikingPicker.Models\HikingPicker.Models.csproj" />
+    <ProjectReference Include="..\HikingPicker.DAL\HikingPicker.DAL.csproj" />
+    <ProjectReference Include="..\HikingPicker.BLL\HikingPicker.BLL.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\HikingPicker.DAL\Data\hiking.json" Link="Data\hiking.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\HikingPicker.DAL\Data\national.json" Link="Data\national.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\HikingPicker.DAL\Data\scenic.json" Link="Data\scenic.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\HikingPicker.DAL\Data\routes.json" Link="Data\routes.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\app.ico" Link="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

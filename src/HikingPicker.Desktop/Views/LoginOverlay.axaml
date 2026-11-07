@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="HikingPicker.Desktop.Views.LoginOverlay"
+             FontFamily="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#0A3C31" Offset="0"/>
+                <GradientStop Color="#0F6E56" Offset="0.52"/>
+                <GradientStop Color="#28A27A" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- 背景装饰：柔光圆斑，不依赖任何图片资源 -->
+        <Ellipse Width="520" Height="520" Fill="#12FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-160,-210,0,0"/>
+        <Ellipse Width="380" Height="380" Fill="#10FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-120,-130"/>
+        <Ellipse Width="220" Height="220" Fill="#0CFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="120,0,0,60"/>
+
+        <Grid ColumnDefinitions="1.05*,0.95*" MaxWidth="1180" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+            <!-- 左：品牌区 -->
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="26,20,46,20" Spacing="18">
+                <Viewbox Width="188" Height="132" HorizontalAlignment="Left">
+                    <Canvas Width="200" Height="140">
+                        <Ellipse Canvas.Left="140" Canvas.Top="16" Width="36" Height="36" Fill="#FFD38B"/>
+                        <Path Data="M 4,124 L 66,36 L 100,82 L 124,50 L 196,124 Z" Fill="#7FD1B0"/>
+                        <Path Data="M 66,36 L 84,60 L 75,66 L 66,53 L 56,66 L 47,60 Z" Fill="#FFFFFF"/>
+                        <Path Data="M 124,50 L 139,70 L 130,75 L 124,64 L 116,75 L 108,69 Z" Fill="#F1FFF9"/>
+                        <Path Data="M 4,124 L 48,82 L 78,108 L 108,88 L 196,124 Z" Fill="#2E8F70" Opacity="0.92"/>
+                        <Path Data="M 52,126 C 70,108 82,112 98,124 C 112,110 128,112 146,126 Z" Fill="#0C5744" Opacity="0.55"/>
+                        <Path Data="M 88,124 C 96,114 104,110 112,108" Stroke="#FFE7B8" StrokeThickness="3" Fill="#00000000" StrokeLineCap="Round"/>
+                    </Canvas>
+                </Viewbox>
+
+                <TextBlock Text="峦  途" FontSize="42" FontWeight="Bold" Foreground="White" LetterSpacing="4"/>
+                <TextBlock Text="全国登山路线选择器" FontSize="17" Foreground="#CFF1E2"/>
+                <TextBlock Text="把想走的山记下来，下次直接接着挑。" FontSize="13" Foreground="#A9DEC9"/>
+
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+                    <Border Background="#1AFFFFFF" CornerRadius="12" Padding="16,10">
+                        <StackPanel>
+                            <TextBlock Text="140" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="精选线路" FontSize="11" Foreground="#B9E7D4"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#1AFFFFFF" CornerRadius="12" Padding="16,10">
+                        <StackPanel>
+                            <TextBlock Text="34" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="省级覆盖" FontSize="11" Foreground="#B9E7D4"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#1AFFFFFF" CornerRadius="12" Padding="16,10">
+                        <StackPanel>
+                            <TextBlock Text="361" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="可选路线" FontSize="11" Foreground="#B9E7D4"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Text="{Binding BrandCaption}" FontSize="12" Foreground="#9FD6C1"
+                           TextWrapping="Wrap" LineHeight="20" MaxWidth="430"/>
+                <TextBlock Text="离线可用 · 账户与偏好仅保存在本机 · 不涉及任何地图服务密钥"
+                           FontSize="11" Foreground="#8FCBB5" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <!-- 右：登录卡片 -->
+            <Border Grid.Column="1" Width="400" Background="White" CornerRadius="18"
+                    Padding="34,30" BoxShadow="0 24 60 2 #40000000" VerticalAlignment="Center">
+                <StackPanel Spacing="12">
+                    <Border Width="42" Height="42" CornerRadius="12" Background="#E1F5EE" HorizontalAlignment="Left">
+                        <TextBlock Text="▲" FontSize="19" Foreground="#0F6E56"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <TextBlock Text="{Binding TitleText}" FontSize="23" FontWeight="SemiBold" Foreground="#1C2E27"/>
+                    <TextBlock Text="登录后自动恢复上次的筛选、候选清单与路线选择"
+                               FontSize="12" Foreground="#78877F" TextWrapping="Wrap"/>
+
+                    <StackPanel Spacing="6" Margin="0,8,0,0">
+                        <TextBlock Text="用户名" FontSize="12" Foreground="#4B5C54"/>
+                        <TextBox Text="{Binding UserName}" Watermark="输入用户名（2–20 字符）" Height="38" FontSize="13"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6" IsVisible="{Binding IsRegisterMode}">
+                        <TextBlock Text="显示名称（可选）" FontSize="12" Foreground="#4B5C54"/>
+                        <TextBox Text="{Binding DisplayName}" Watermark="例如：周末去爬山" Height="38" FontSize="13"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="密码" FontSize="12" Foreground="#4B5C54"/>
+                        <TextBox Text="{Binding Password}" Watermark="至少 4 位" PasswordChar="●" Height="38" FontSize="13"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6" IsVisible="{Binding IsRegisterMode}">
+                        <TextBlock Text="确认密码" FontSize="12" Foreground="#4B5C54"/>
+                        <TextBox Text="{Binding ConfirmPassword}" Watermark="再输入一次" PasswordChar="●" Height="38" FontSize="13"/>
+                    </StackPanel>
+
+                    <Border Background="#FDECEA" CornerRadius="7" Padding="10,7" IsVisible="{Binding HasError}">
+                        <TextBlock Text="{Binding ErrorText}" FontSize="12" Foreground="#B4342A" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <Button Classes="primary" Content="{Binding PrimaryButtonText}" Height="42" FontSize="14"
+                            Command="{Binding LoginCommand}" IsVisible="{Binding IsLoginMode}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                    <Button Classes="primary" Content="{Binding PrimaryButtonText}" Height="42" FontSize="14"
+                            Command="{Binding RegisterCommand}" IsVisible="{Binding IsRegisterMode}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+
+                    <Button Classes="subtle" Content="{Binding SwitchButtonText}" FontSize="12"
+                            Command="{Binding ToggleModeCommand}" HorizontalAlignment="Center"/>
+
+                    <Grid ColumnDefinitions="*,Auto,*" Margin="0,2,0,0">
+                        <Border Grid.Column="0" Height="1" Background="#E8EEEA" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="  或  " FontSize="11" Foreground="#9AA9A1"/>
+                        <Border Grid.Column="2" Height="1" Background="#E8EEEA" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Button Classes="subtle" Content="先不登录，以游客身份逛逛" FontSize="12" Height="36"
+                            Command="{Binding GuestCommand}" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"/>
+
+                    <StackPanel Spacing="6" IsVisible="{Binding HasExistingUsers}" Margin="0,8,0,0">
+                        <TextBlock Text="本机已有账户" FontSize="11" Foreground="#9AA9A1"/>
+                        <ItemsControl ItemsSource="{Binding UserNames}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Classes="pill" Content="{Binding Name}" Command="{Binding SelectCommand}"
+                                            FontSize="11" Margin="0,0,6,6"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

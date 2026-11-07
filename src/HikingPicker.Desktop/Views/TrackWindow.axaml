@@ -1,0 +1,77 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:HikingPicker.Desktop.Controls"
+        x:Class="HikingPicker.Desktop.Views.TrackWindow"
+        Width="1060" Height="740" MinWidth="720" MinHeight="520"
+        Title="轨迹地图" SystemDecorations="None" CanResize="True"
+        Background="#F4F8F6"
+        FontFamily="Microsoft YaHei, PingFang SC, Segoe UI, sans-serif">
+
+    <Grid>
+        <Border x:Name="Shell" Margin="0" Background="#F4F8F6"
+                BorderBrush="#CBDCD2" BorderThickness="1" ClipToBounds="True">
+            <Grid RowDefinitions="56,*">
+                <Border Grid.Row="0" x:Name="TitleBar" PointerPressed="TitleBar_PointerPressed">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Color="#0A4034" Offset="0"/>
+                            <GradientStop Color="#0E6C55" Offset="0.58"/>
+                            <GradientStop Color="#199A74" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid ColumnDefinitions="*,Auto" Margin="18,0,10,0">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="#26FFFFFF">
+                                <TextBlock Text="▲" FontSize="15" Foreground="#FFE0A6"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="{Binding TitleText}" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="White" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button Classes="winbtn" Content="─" Click="Minimize_Click" ToolTip.Tip="最小化"/>
+                            <Button Classes="winbtn" x:Name="MaxButton" Content="□" Click="Maximize_Click" ToolTip.Tip="最大化 / 还原"/>
+                            <Button Classes="winbtn winclose" Content="✕" Click="Close_Click" ToolTip.Tip="关闭"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="20,14,20,14">
+                    <TextBlock Grid.Row="0" Text="{Binding InfoText}" FontSize="13" Foreground="#1B332A"
+                               TextWrapping="Wrap" FontWeight="SemiBold"/>
+                    <TextBlock Grid.Row="1" Text="{Binding HintText}" FontSize="11" Foreground="#778A80"
+                               Margin="0,5,0,10" TextWrapping="Wrap"/>
+
+                    <Border Grid.Row="2" Background="White" BorderBrush="#E3ECE7" BorderThickness="1"
+                            CornerRadius="12" Padding="1" BoxShadow="0 3 12 0 #0C1F4A12">
+                        <controls:MapViewControl x:Name="MapView"
+                                                 Spots="{Binding MapSpots}"
+                                                 SelectedSpot="{Binding Spot}"
+                                                 Route="{Binding Route}"/>
+                    </Border>
+
+                    <DockPanel Grid.Row="3" Margin="0,10,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                            <Button Classes="primary" Content="适应路线" Click="FitRoute_Click" FontSize="11" Padding="10,4"/>
+                            <Button Content="全库点位" Click="FitAll_Click" FontSize="11" Padding="10,4"/>
+                            <Button Content="放大 +" Click="ZoomIn_Click" FontSize="11" Padding="10,4"/>
+                            <Button Content="缩小 −" Click="ZoomOut_Click" FontSize="11" Padding="10,4"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="#0F6E56"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                    </DockPanel>
+
+                    <TextBlock Grid.Row="4" Text="{Binding DetailText}" FontSize="11.5" Foreground="#3D554A"
+                               TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="19" MaxLines="4"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border x:Name="ResizeGrip" Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,12,12" Background="Transparent" Cursor="BottomRightCorner"
+                PointerPressed="Resize_PointerPressed">
+            <Path Data="M 4,16 L 16,4 M 9,16 L 16,9 M 14,16 L 16,14"
+                  Stroke="#8FB4A4" StrokeThickness="1.6"/>
+        </Border>
+    </Grid>
+</Window>

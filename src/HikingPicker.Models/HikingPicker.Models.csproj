@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HikingPicker.Models</RootNamespace>
+    <AssemblyName>HikingPicker.Models</AssemblyName>
+  </PropertyGroup>
+</Project>

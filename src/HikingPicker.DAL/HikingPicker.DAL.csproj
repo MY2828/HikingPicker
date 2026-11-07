@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HikingPicker.DAL</RootNamespace>
+    <AssemblyName>HikingPicker.DAL</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HikingPicker.Models\HikingPicker.Models.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data\hiking.json" LogicalName="HikingPicker.DAL.Data.hiking.json" />
+    <EmbeddedResource Include="Data\national.json" LogicalName="HikingPicker.DAL.Data.national.json" />
+    <EmbeddedResource Include="Data\scenic.json" LogicalName="HikingPicker.DAL.Data.scenic.json" />
+    <EmbeddedResource Include="Data\routes.json" LogicalName="HikingPicker.DAL.Data.routes.json" />
+  </ItemGroup>
+</Project>
