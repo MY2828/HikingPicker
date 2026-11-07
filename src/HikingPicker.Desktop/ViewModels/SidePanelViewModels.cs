@@ -23,6 +23,7 @@ public sealed class RouteOptionViewModel : ViewModelBase
 
     public string Name => Route.Name;
     public string Meta => Route.MetaText;
+    public string Alt => Route.AltText;
     public string Badge => Route.BadgeText;
     public string Note => Route.Note;
     public string Kind => Route.Kind;

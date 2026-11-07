@@ -64,6 +64,9 @@ public sealed class MapViewControl : Control
     private readonly List<(Point Pos, HikeSpot Spot)> _hits = new();
     private readonly List<(Point Pos, RouteWaypoint Mark)> _markHits = new();
     private readonly List<Rect> _labelRects = new();
+
+    /// <summary>信息卡 / 剖面 / 图例 / 比例尺 / 指北针占据的区域：标签一律不许落进去（它们后画会盖住标签）。</summary>
+    private readonly List<Rect> _panelRects = new();
     private double _centerLat = 30;
     private double _centerLon = 105;
     private double _pixelsPerDegree = 8;
@@ -366,19 +369,21 @@ public sealed class MapViewControl : Control
     private void DrawRouteMarks(DrawingContext context, double w, double h)
     {
         _labelRects.Clear();
+        _panelRects.Clear();
         RenderedLabelCount = 0;
         var route = Route;
         if (route is null) return;
 
         // 信息卡 / 剖面 / 图例 / 比例尺 / 指北针先占住位置，标签不压在这些元素上。
-        _labelRects.Add(new Rect(14, 14, Math.Min(w - 28, 500), 88));
-        _labelRects.Add(new Rect(0, h - 32, w, 28));
-        _labelRects.Add(new Rect(8, h - 72, 132, 44));
-        _labelRects.Add(new Rect(w - 58, 20, 52, 56));
+        void Reserve(Rect r) { _labelRects.Add(r); _panelRects.Add(r); }
+        Reserve(new Rect(14, 14, Math.Min(w - 28, 500), 88));
+        Reserve(new Rect(0, h - 32, w, 28));
+        Reserve(new Rect(8, h - 72, 132, 44));
+        Reserve(new Rect(w - 58, 20, 52, 56));
         if (ShowProfile && w >= 380 && h >= 260)
         {
             var pw = Math.Clamp(w * 0.36, 190, 300);
-            _labelRects.Add(new Rect(w - pw - 14, h - 118, pw, 104));
+            Reserve(new Rect(w - pw - 14, h - 118, pw, 104));
         }
 
         var visible = new List<(Point Pos, RouteWaypoint Mark)>();
@@ -466,6 +471,17 @@ public sealed class MapViewControl : Control
             if (penalty <= 0.001) break;
         }
 
+        // 若最终落点仍压到信息卡/剖面/图例（它们后画、会盖住标签），把标签挪到该面板正上方或正下方。
+        foreach (var panel in _panelRects)
+        {
+            if (!Intersects(best, panel)) continue;
+            var above = panel.Y - boxH - 4;
+            var below = panel.Bottom + 4;
+            var y = above >= 4 ? above : below;
+            var x = Math.Clamp(best.X, 4, Math.Max(4, w - boxW - 4));
+            best = new Rect(x, Math.Clamp(y, 4, Math.Max(4, h - boxH - 4)), boxW, boxH);
+        }
+
         _labelRects.Add(best);
         RenderedLabelCount++;
 
@@ -480,6 +496,10 @@ public sealed class MapViewControl : Control
         context.FillRectangle(color, new Rect(best.X, best.Y + 3, 3, boxH - 6));
         context.DrawText(text, new Point(best.X + 8, best.Y + 3));
     }
+
+    private static bool Intersects(Rect a, Rect b) =>
+        Math.Min(a.Right, b.Right) - Math.Max(a.X, b.X) > 0 &&
+        Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Y, b.Y) > 0;
 
     private double OverlapArea(Rect r)
     {
