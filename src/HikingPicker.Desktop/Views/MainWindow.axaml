@@ -292,6 +292,11 @@
                                                                    HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                     <Image Source="{Binding CoverImage}" Stretch="UniformToFill"/>
+                                                    <Border Background="#990C2A22" CornerRadius="6" Padding="10,5"
+                                                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                            IsHitTestVisible="False" IsVisible="{Binding IsLoadingPhoto}">
+                                                        <TextBlock Text="正在获取该景区真实照片…" FontSize="11" Foreground="White"/>
+                                                    </Border>
                                                     <Border VerticalAlignment="Top" HorizontalAlignment="Right"
                                                             Margin="8" Padding="6,2" CornerRadius="4"
                                                             Background="#CC0F6E56" IsHitTestVisible="False"

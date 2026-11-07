@@ -56,6 +56,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     private string _coverSourceText = string.Empty;
     private string _photoStatusText = string.Empty;
     private bool _hasCover;
+    private bool _isLoadingPhoto;
 
     // 全库 455 条线路，卡片控件一次性全建会拖慢启动与输入。列表按页渲染，
     // 筛选结果 _current 仍是全量（地图点位、随机挑、导出都基于它）。
@@ -720,6 +721,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     public string CoverSourceText { get => _coverSourceText; private set => SetField(ref _coverSourceText, value); }
     public string PhotoStatusText { get => _photoStatusText; private set => SetField(ref _photoStatusText, value); }
     public bool HasCover { get => _hasCover; private set => SetField(ref _hasCover, value); }
+    public bool IsLoadingPhoto { get => _isLoadingPhoto; private set => SetField(ref _isLoadingPhoto, value); }
 
     public IPhotoLibrary PhotoLibrary => _photos;
 
@@ -733,13 +735,20 @@ public sealed class MainWindowViewModel : ViewModelBase
         _coverCts?.Cancel();
         if (spot is null)
         {
+            IsLoadingPhoto = false;
             ApplyCover(null, null, string.Empty);
             return;
         }
 
         var cts = _coverCts = new CancellationTokenSource();
         var instant = _photos.GetInstantCover(spot);
-        ApplyCover(PhotoImageLoader.Load(instant.FilePath, 760), instant, "正在检索景区图片…");
+        var hasLocal = instant.Kind == PhotoKind.Local;
+        // 没本地照片时先留白并明确写「正在取真实照片」，不要先甩一张意境插画
+        // 让人误以为那就是该景区的最终图片。
+        ApplyCover(hasLocal ? PhotoImageLoader.Load(instant.FilePath, 760) : null,
+                   hasLocal ? instant : null,
+                   hasLocal ? "本机照片" : "正在检索该景区真实照片…");
+        IsLoadingPhoto = !hasLocal && _photos.OnlineEnabled;
 
         try
         {
@@ -747,10 +756,12 @@ public sealed class MainWindowViewModel : ViewModelBase
             if (cts.IsCancellationRequested) return;
             var best = items.FirstOrDefault(p => p.IsRealPhoto) ?? instant;
             ApplyCover(PhotoImageLoader.Load(best.FilePath, 760), best, _photos.LastOnlineStatus);
+            IsLoadingPhoto = false;
         }
-        catch (OperationCanceledException) { /* 已切换到别的卡片 */ }
+        catch (OperationCanceledException) { /* 已切换到别的卡片，由新请求接管状态 */ }
         catch (Exception ex)
         {
+            IsLoadingPhoto = false;
             PhotoStatusText = "图片载入失败：" + ex.Message;
         }
     }

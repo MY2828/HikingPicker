@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using Avalonia;
 using Avalonia.Media;
@@ -75,25 +76,37 @@ internal static class Program
             var name = args.FirstOrDefault(a => a.StartsWith("--name=", StringComparison.OrdinalIgnoreCase))
                 ?.Split('=', 2)[1] ?? "翠微峰";
             var repo = new JsonHikeRepository();
-            var spot = repo.GetAll().FirstOrDefault(s => s.Name.Contains(name))
-                       ?? new HikeSpot { Name = name, City = string.Empty };
             var library = new PhotoLibrary
             {
                 OnlineEnabled = !args.Any(a => string.Equals(a, "--offline", StringComparison.OrdinalIgnoreCase))
             };
-            var refresh = args.Any(a => string.Equals(a, "--refresh", StringComparison.OrdinalIgnoreCase));
+            var batchArg = args.FirstOrDefault(a => a.StartsWith("--batch", StringComparison.OrdinalIgnoreCase));
 
-            log.AppendLine($"景区: {spot.Name} / 城市: {spot.City} / 意境类别: {HikePhotoTheme.LabelOf(HikePhotoTheme.For(spot))}");
-            log.AppendLine($"联网检索: {(library.OnlineEnabled ? "开启" : "关闭")} / 照片目录: {library.LocalPhotoDirectory}");
-            var cover = library.GetInstantCover(spot);
-            log.AppendLine($"即时封面: {cover.BadgeText} / {cover.ResolutionText} / {Path.GetFileName(cover.FilePath)}");
+            if (batchArg is not null)
+            {
+                var parts = batchArg.Split('=', 2);
+                var count = parts.Length > 1 && int.TryParse(parts[1], out var n) ? Math.Clamp(n, 1, 60) : 14;
+                var refresh = args.Any(a => string.Equals(a, "--refresh", StringComparison.OrdinalIgnoreCase));
+                RunPhotoBatch(repo, library, count, refresh, log);
+            }
+            else
+            {
+                var spot = repo.GetAll().FirstOrDefault(s => s.Name.Contains(name))
+                           ?? new HikeSpot { Name = name, City = string.Empty };
+                var refresh = args.Any(a => string.Equals(a, "--refresh", StringComparison.OrdinalIgnoreCase));
 
-            var photos = library.GetPhotosAsync(spot, 5, refresh).GetAwaiter().GetResult();
-            log.AppendLine($"状态: {library.LastOnlineStatus}");
-            log.AppendLine($"图集共 {photos.Count} 张:");
-            foreach (var photo in photos)
-                log.AppendLine($"  [{photo.BadgeText}] {photo.ResolutionText,-12} {photo.Title[..Math.Min(46, photo.Title.Length)]}");
-            log.AppendLine($"文件检查: {photos.Count(p => File.Exists(p.FilePath))}/{photos.Count} 存在 / 末张为示意图={photos[^1].Kind == PhotoKind.Backdrop}");
+                log.AppendLine($"景区: {spot.Name} / 城市: {spot.City} / 意境类别: {HikePhotoTheme.LabelOf(HikePhotoTheme.For(spot))}");
+                log.AppendLine($"联网检索: {(library.OnlineEnabled ? "开启" : "关闭")} / 照片目录: {library.LocalPhotoDirectory}");
+                var cover = library.GetInstantCover(spot);
+                log.AppendLine($"即时封面: {cover.BadgeText} / {cover.ResolutionText} / {Path.GetFileName(cover.FilePath)}");
+
+                var photos = library.GetPhotosAsync(spot, 5, refresh).GetAwaiter().GetResult();
+                log.AppendLine($"状态: {library.LastOnlineStatus}");
+                log.AppendLine($"图集共 {photos.Count} 张:");
+                foreach (var photo in photos)
+                    log.AppendLine($"  [{photo.BadgeText}] {photo.ResolutionText,-12} {photo.Title[..Math.Min(46, photo.Title.Length)]}");
+                log.AppendLine($"文件检查: {photos.Count(p => File.Exists(p.FilePath))}/{photos.Count} 存在 / 末张为示意图={photos[^1].Kind == PhotoKind.Backdrop}");
+            }
         }
         catch (Exception ex)
         {
@@ -102,6 +115,44 @@ internal static class Program
 
         try { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "phototest.txt"), log.ToString(), Encoding.UTF8); }
         catch (Exception) { /* 排查工具写不了文件不影响主程序 */ }
+    }
+
+    /// <summary>批量诊断：抽查不同来源 / 省份的景区，看有多少能真正拿到真实照片。</summary>
+    private static void RunPhotoBatch(JsonHikeRepository repo, PhotoLibrary library, int count, bool refresh, StringBuilder log)
+    {
+        var all = repo.GetAll();
+        string[] anchors =
+        {
+            "翠微峰", "张家界", "武功山", "黄山", "莫干山", "金鞭溪", "五桂山", "大尖山",
+            "云台山", "崀山", "太白山", "梵净山", "武夷山", "天山", "崂山", "四姑娘山"
+        };
+        var picked = new List<HikeSpot>();
+        foreach (var key in anchors)
+        {
+            if (picked.Count >= count) break;
+            var hit = all.FirstOrDefault(s => s.Name.Contains(key));
+            if (hit is not null && !picked.Contains(hit)) picked.Add(hit);
+        }
+        // 再用等距抽样补齐，覆盖普通条目与县域条目
+        var step = Math.Max(1, all.Count / Math.Max(1, count));
+        for (var i = 0; i < all.Count && picked.Count < count; i += step)
+            if (!picked.Any(p => p.Name == all[i].Name)) picked.Add(all[i]);
+
+        log.AppendLine($"批量诊断: 抽样 {picked.Count} 个景区 / 全库 {all.Count} 条 / 联网={library.OnlineEnabled} / 清缓存重取={refresh}");
+        var ok = 0;
+        for (var i = 0; i < picked.Count; i++)
+        {
+            var s = picked[i];
+            var sw = Stopwatch.StartNew();
+            IReadOnlyList<PhotoItem> items;
+            try { items = library.GetPhotosAsync(s, 3, refresh).GetAwaiter().GetResult(); }
+            catch (Exception ex) { log.AppendLine($"{i + 1,2}. {s.Name} ERROR {ex.Message}"); continue; }
+            sw.Stop();
+            var real = items.Count(p => p.IsRealPhoto);
+            if (real > 0) ok++;
+            log.AppendLine($"{i + 1,2}. {s.Name,-24} [{s.City,-7}] 真实 {real} 张 / {sw.Elapsed.TotalSeconds:0.0}s / {library.LastOnlineStatus}");
+        }
+        log.AppendLine($"汇总: {ok}/{picked.Count} 个景区拿到真实照片，{picked.Count - ok} 个只能显示意境示意图");
     }
 
     /// <summary>
